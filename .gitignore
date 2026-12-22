@@ -1,0 +1,12 @@
+# 本地自动备份快照与临时文件不提交至远端
+备份/
+__pycache__/
+*.pyc
+*.tmp
+~$*.xlsx
+认知星图_学习进度_*.json
+认知星图_Anki记忆牌组_*.tsv
+认知星图_Obsidian双链库_*.zip
+认知体系学习复盘_*.md
+.DS_Store
+Thumbs.db
