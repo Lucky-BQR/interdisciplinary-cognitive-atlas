@@ -2411,6 +2411,136 @@
       .welcome-ribbon { border-radius: 16px; bottom: 10px; padding: 10px 12px; }
     }
 
+
+    /* ── v7.2 沉浸式 5 大分页超级使用指南样式 ── */
+    .guide-modal.playbook {
+      width: min(920px, calc(100vw - 24px));
+      max-height: 90vh;
+    }
+    .guide-nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+    .guide-tab-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all var(--trans);
+    }
+    .guide-tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .guide-tab-btn.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold-text);
+    }
+    .guide-pane { display: flex; flex-direction: column; gap: 15px; }
+    .guide-pane.hidden { display: none; }
+    .guide-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .guide-stat-chip {
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      text-align: center;
+    }
+    .guide-stat-chip .num { font-size: 17px; font-weight: 800; color: var(--gold-text); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .guide-stat-chip .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .guide-flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .guide-flow-step {
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1px dashed var(--border-strong);
+      background: var(--canvas-bg);
+      font-size: 11.5px;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+    .guide-flow-step b { display: block; color: var(--text); font-size: 12.5px; margin-bottom: 3px; }
+    .guide-hall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .guide-hall-card {
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .guide-hall-card ul { margin: 0; padding-left: 17px; font-size: 12px; color: var(--text-2); line-height: 1.62; }
+    .guide-hall-tip {
+      font-size: 11.5px;
+      color: var(--gold-text);
+      background: var(--gold-soft);
+      border-radius: 8px;
+      padding: 5px 8px;
+      line-height: 1.5;
+    }
+    .guide-playbook-list { display: flex; flex-direction: column; gap: 10px; }
+    .guide-scenario {
+      padding: 13px 15px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .guide-scenario-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .guide-step-pill {
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11.5px;
+    }
+    .guide-faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .guide-faq-item {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+    .guide-faq-item .q { font-size: 12.8px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .guide-faq-item .a { font-size: 12px; color: var(--text-2); line-height: 1.62; }
+    @media (max-width: 780px) {
+      .guide-stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-flow, .guide-hall-grid, .guide-faq-grid { grid-template-columns: 1fr; }
+      .guide-nav-tabs { padding: 8px 14px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2949,94 +3079,354 @@
 
   <!-- 快捷键与闭环工作流指南 Modal -->
 
-  <!-- 新手指南 & 场景地图弹窗（30 秒看懂本站是干啥用的） -->
-  <div id="guideBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="网站使用教程与上手指南">
-    <div class="guide-modal">
+  <!-- 新手指南 & 场景地图弹窗（5 大分页沉浸式产品手册，30 秒看懂 + 5 大实战剧本 + AI 协同秘籍） -->
+  <div id="guideBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="网站使用教程与实战手册">
+    <div class="guide-modal playbook">
       <div class="guide-hero">
         <div>
-          <span class="badge badge-gold">✨ 30 秒看懂「跨学科认知星图」</span>
+          <span class="badge badge-gold">✨ 跨学科认知星图 · 全景使用教程与实战手册</span>
           <h2 class="serif" style="margin:7px 0 4px;font-size:21px;line-height:1.3">这不只是一本词典，而是一座装在浏览器里的「活体通识学院」</h2>
-          <p class="muted-xs" style="margin:0;color:var(--text-2);line-height:1.65;max-width:640px">
-            它把人类 <b>12 大文明门类 × 80 门学科 × 8,008 个底层模型</b> 连成一张可交互星网——帮你跳出单一专业视野，用跨学科视角看透复杂问题，并把“收藏过的概念”真正内化成能推导、能实验、能决策的能力。
+          <p class="muted-xs" style="margin:0;color:var(--text-2);line-height:1.62;max-width:740px">
+            它把人类 <b>12 大文明门类 × 80 门学科 × 8,008 个底层模型</b> 连成一张可交互星网——帮你跳出单一专业茧房，用跨学科视角看透复杂问题，并把“收藏过的概念”真正内化成能推导、能实验、能决策的硬核武器。
           </p>
         </div>
         <button type="button" id="btnCloseGuide" class="kbd" title="关闭指南 (ESC)">ESC</button>
       </div>
 
+      <div class="guide-nav-tabs" id="guideTabSwitch" role="tablist">
+        <button type="button" data-gtab="overview" class="guide-tab-btn active" role="tab">🌟 30 秒秒懂 & 上手路线</button>
+        <button type="button" data-gtab="halls" class="guide-tab-btn" role="tab">🧭 六大殿堂深度图解</button>
+        <button type="button" data-gtab="playbooks" class="guide-tab-btn" role="tab">🔥 5 个真实实战剧本</button>
+        <button type="button" data-gtab="ai" class="guide-tab-btn" role="tab">🤖 AI 协同共学秘籍</button>
+        <button type="button" data-gtab="data" class="guide-tab-btn" role="tab">⌨️ 快捷键 · App · FAQ</button>
+      </div>
+
       <div class="guide-body">
-        <div>
-          <div class="info-label"><span>一、四个核心动作，秒懂它怎么帮你升级认知</span></div>
-          <div class="guide-pillars">
-            <div class="guide-pillar">
-              <div class="t">🌌 俯瞰全局</div>
-              <div class="d">在全屏人类文明星象仪里，一眼看清 80 门学科如何靠 50 条底层同构桥梁暗中相连。</div>
+        <!-- 分页 1：30 秒秒懂 & 上手路线 -->
+        <div id="guide-pane-overview" class="guide-pane">
+          <div>
+            <div class="info-label"><span>一、你眼前这座纯离线知识宇宙到底装了什么？</span></div>
+            <div class="guide-stats-strip">
+              <div class="guide-stat-chip"><div class="num">12 × 80</div><div class="lbl">文明门类 × 百词学科</div></div>
+              <div class="guide-stat-chip"><div class="num">8,008</div><div class="lbl">四层精编元词条</div></div>
+              <div class="guide-stat-chip"><div class="num">50</div><div class="lbl">全连通跨界桥梁 K12</div></div>
+              <div class="guide-stat-chip"><div class="num">64 + 30</div><div class="lbl">实验危机 + 二元张力</div></div>
+              <div class="guide-stat-chip"><div class="num">264 + 88</div><div class="lbl">挂钩经典 + 轴心巨匠</div></div>
             </div>
-            <div class="guide-pillar">
-              <div class="t">🧭 拆透单科</div>
-              <div class="d">每门学科 100 个金字塔词条，点开任一词条自动聚合关联书单、实验、张力与失效边界。</div>
+          </div>
+
+          <div>
+            <div class="info-label"><span>二、五步活态认知闭环（为什么它不是“吃灰收藏夹”？）</span></div>
+            <div class="guide-flow">
+              <div class="guide-flow-step"><b>① 俯瞰星图</b>在全屏星象仪看清 80 科如何由 50 条底层同构桥梁暗中相连。</div>
+              <div class="guide-flow-step"><b>② 拆透机制</b>进导图看本质直觉、失效边界与「全网反向知识星链」。</div>
+              <div class="guide-flow-step"><b>③ 实验辩证</b>拉滑块做 6 大交互模拟、拖张力天平、查 64 经典实验复现纠偏。</div>
+              <div class="guide-flow-step"><b>④ 每日内化</b>10 分钟 30 天黄金模型 + 精读 3 题验算 + SM-2 遗忘曲线闪卡。</div>
+              <div class="guide-flow-step"><b>⑤ 资产沉淀</b>100% 离线导出 Obsidian / Anki，或双向写回你的 Excel 总库。</div>
             </div>
-            <div class="guide-pillar">
-              <div class="t">🎛️ 推演与辩证</div>
-              <div class="d">7 合 1 思想实验室：拉滑块做交互微实验、用芒格模型会诊难题、看 64 经典实验复现纠偏。</div>
-            </div>
-            <div class="guide-pillar">
-              <div class="t">🌱 真正内化</div>
-              <div class="d">30 天黄金模型打卡 + 每日精读 3 题验算 + SM-2 遗忘曲线闪卡，把 8,008 词一颗颗点亮。</div>
+          </div>
+
+          <div>
+            <div class="info-label"><span>三、按你的身份选一条极速上手路线（点击按钮直接跳去实操）</span></div>
+            <div class="guide-routes">
+              <div class="guide-route-card" style="border-top:2.5px solid var(--gold)">
+                <div style="font-size:14px;font-weight:700;color:var(--text)">🌍 第一次来逛展 · 3 分钟最震撼体验</div>
+                <div class="muted-xs" style="line-height:1.55">最推荐给新朋友！先看全屏人类文明星象仪，再拉滑块亲眼见证“稳赚游戏为何破产”，再感受辩证天平。</div>
+                <div class="guide-route-actions">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="star-fs">⛶ 全屏看星象仪</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="sim-erg">🎲 跑遍历性实验</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="tensions">⚖️ 拉二元张力</button>
+                </div>
+              </div>
+              <div class="guide-route-card" style="border-top:2.5px solid var(--emerald)">
+                <div style="font-size:14px;font-weight:700;color:var(--text)">🗓️ 每天 10 分钟 · 自律通关成长</div>
+                <div class="muted-xs" style="line-height:1.55">无需面对 8,008 词发愁！跟着「30 天 90 黄金模型」每日学 3 词，或做每日精读 3 题验算一键亮词。</div>
+                <div class="guide-route-actions">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="studio-30">🗓️ 30天通关路线</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="studio-daily">📖 每日精读验算</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="studio-fc">🎯 遗忘曲线闪卡</button>
+                </div>
+              </div>
+              <div class="guide-route-card" style="border-top:2.5px solid var(--accent)">
+                <div style="font-size:14px;font-weight:700;color:var(--text)">🧩 带着现实难题来解惑 · 实战决策</div>
+                <div class="muted-xs" style="line-height:1.55">面对投资、职业、健康或管理困局？输入问题自动装配 8 枚跨学科模型会诊，或查 64 场经典实验与危机避坑。</div>
+                <div class="guide-route-actions">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="diagnose">🧩 芒格问题诊断</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="experiments">🧪 64 实验与危机</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="debates">⚔️ 30 文明论战</button>
+                </div>
+              </div>
+              <div class="guide-route-card" style="border-top:2.5px solid var(--purple)">
+                <div style="font-size:14px;font-weight:700;color:var(--text)">🛠️ 打造终身第二大脑 · 数据完全归你</div>
+                <div class="muted-xs" style="line-height:1.55">100% 纯离线、免登录、零追踪！支持书单挂钩亮词，随时一键离线导出 Obsidian、Anki 或双向写回 Excel。</div>
+                <div class="guide-route-actions">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="books">📚 264 挂钩书单</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="eco">📦 Obsidian/Anki</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="help">⌨️ 快捷键与同步</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div>
-          <div class="info-label"><span>二、我现在该从哪点起？（按你的需求选一条，点击直达实操）</span></div>
-          <div class="guide-routes">
-            <div class="guide-route-card" style="border-top:2.5px solid var(--gold)">
-              <div style="font-size:14px;font-weight:700;color:var(--text)">🌍 第一次来逛展 · 3 分钟震撼体验</div>
-              <div class="muted-xs" style="line-height:1.55">最推荐给新朋友！先沉浸看全屏人类文明星盘，再拉滑块亲眼看“平均稳赚的游戏为何让人破产”，再感受辩证天平。</div>
-              <div class="guide-route-actions">
-                <button type="button" class="btn btn-xs btn-primary" data-guide-go="star-fs">⛶ 全屏看星象仪</button>
-                <button type="button" class="btn btn-xs" data-guide-go="sim-erg">🎲 跑遍历性实验</button>
-                <button type="button" class="btn btn-xs" data-guide-go="tensions">⚖️ 拉二元张力</button>
+        <!-- 分页 2：六大殿堂深度图解 -->
+        <div id="guide-pane-halls" class="guide-pane hidden">
+          <div class="guide-hall-grid">
+            <div class="guide-hall-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b style="font-size:14px">🌌 1. 星图全景（人类文明星象仪）</b>
+                <button type="button" class="btn btn-xs" data-guide-go="star-fs">全屏体验 →</button>
+              </div>
+              <ul>
+                <li><b>外圈 12 彩色弧段</b>代表 12 大人类文明门类，点击弧段或底部图例即可单独点亮该门类星群。</li>
+                <li><b>50 条全连通超级桥梁</b>织成 66/66 门类完全图，点击任意桥梁胶囊查看跨学科同构机理与直达词条。</li>
+                <li><b>6 条主题研学航线</b>按人生大命题串起 80 科，右上角支持 <b>⛶ 全屏（快捷键 F）</b> 与 <b>2K PNG 壁纸导出</b>。</li>
+              </ul>
+              <div class="guide-hall-tip">✦ 彩蛋：全屏下点击任意学科星，左下角会自动浮现极简聚焦卡片，点「思维导图 →」无缝瞬移！</div>
+            </div>
+
+            <div class="guide-hall-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b style="font-size:14px">🧭 2. 三维思维导图 & 反向知识星链</b>
+                <button type="button" class="btn btn-xs" data-guide-go="mm-erg">打开示例 →</button>
+              </div>
+              <ul>
+                <li>80 座百词殿堂均按<b>「基石公理→核心机制→结构方法→模型命题」</b>四层组织，支持双翼 / 径向 / 大纲三视图。</li>
+                <li>点开任意词条抽屉可打四级掌握度、写跨界笔记、查看<b>失效边界</b>，并自动弹出<b>「全网反向知识星链」</b>（反向汇聚关联书单、实验、张力、微实验与论战）。</li>
+                <li>画布支持 <b>2× 高清 PNG</b> 与标准 <b>Xmind / MindNode (.opml)</b> 纯离线导出。</li>
+              </ul>
+              <div class="guide-hall-tip">✦ 彩蛋：点击导图里的分支节点可以自由折叠/展开枝条；抽屉内点击语义雷达还能跨学科「漫游瞬移」并一键返回！</div>
+            </div>
+
+            <div class="guide-hall-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b style="font-size:14px">⚗️ 3. 7 合 1 跨界思想实验室</b>
+                <button type="button" class="btn btn-xs" data-guide-go="sim-erg">进微实验舱 →</button>
+              </div>
+              <ul>
+                <li><b>🔮 概念棱镜</b>（43 组跨科同名词对照）· <b>🧭 两科寻路</b>（BFS 算出任意两科最短桥梁）· <b>🧩 芒格诊断</b>（自由输入难题配 8 模型会诊）。</li>
+                <li><b>⚔️ 30 文明论战</b>（正反大师对垒 + AI 双大师辩论剧场）· <b>🧪 64 实验与危机</b>（100% 附科学史可重复性纠偏）。</li>
+                <li><b>⚖️ 30 二元张力</b>（拖动 0–100 辩证天平看失衡与平衡）· <b>🎛️ 6 大交互微实验</b>（遍历性/肥尾/贝叶斯/延迟震荡/回归均值/路径依赖）。</li>
+              </ul>
+              <div class="guide-hall-tip">✦ 彩蛋：在贝叶斯微实验里，1,000 人动态微点阵会让你一秒看清“低基础率下为何 99% 准确检测多半仍是假阳性”！</div>
+            </div>
+
+            <div class="guide-hall-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b style="font-size:14px">🌱 4. 灵感工作台 & 每日精读闭环</b>
+                <button type="button" class="btn btn-xs" data-guide-go="studio-daily">进工作台 →</button>
+              </div>
+              <ul>
+                <li><b>🗓️ 30 天 90 黄金模型</b>：从 8,008 词严选 Top 1% 高杠杆模型，每天 10 分钟 3 词微课打卡。</li>
+                <li><b>📖 每日认知拓展舱</b>：自动收录你的深度精读长文，提供 <b>3 题即时判分 + 跑配套微实验 + 一键批量点亮词条入曲线</b>。</li>
+                <li><b>🎯 SM-2 遗忘曲线闪卡</b> + 费曼大白话自述 + <b>⚡ 跨界碰撞灵感机</b> + <b>🔖 个人专题收藏夹</b> + 12 维雷达。</li>
+              </ul>
+              <div class="guide-hall-tip">✦ 彩蛋：翻开闪卡前先写一句自己的大白话，再点「🎓 AI 苏格拉底考官」，AI 会精准挑出你理解里的盲区！</div>
+            </div>
+
+            <div class="guide-hall-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b style="font-size:14px">🏛️ 5. 大师殿堂（264 经典 & 88 思想家）</b>
+                <button type="button" class="btn btn-xs" data-guide-go="books">逛书单 →</button>
+              </div>
+              <ul>
+                <li><b>264 部四阶书单</b>（入门破冰 → 学科基石 → 高阶巅峰 → 2020–2025 当代前沿），100% 定制专属 3 问拆书 Prompt。</li>
+                <li>每张书卡下方挂钩 <b>5–7 个总库核心词条胶囊</b>，读完点 <b>✦ 亮词</b> 同步推进星图点亮率。</li>
+                <li>一键切至 <b>🏛️ 88 位轴心思想家星谱</b>（80/80 学科 100% 满覆盖），跨 6 个文明时代直达代表著作与跨时空对谈 Prompt。</li>
+              </ul>
+              <div class="guide-hall-tip">✦ 彩蛋：在书单阶梯里筛选「当代前沿」，立刻发现《遍历性》《芯片战争》《AI工程》《时间之价》等 24 部硬核新经典！</div>
+            </div>
+
+            <div class="guide-hall-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <b style="font-size:14px">🔎 6. 全域词库 & Ctrl+K 超级速搜</b>
+                <button type="button" class="btn btn-xs" data-guide-go="cmd">试一次速搜 →</button>
+              </div>
+              <ul>
+                <li>8,008 词条预建毫秒索引，支持按 12 门类、80 学科、四层角色、掌握状态与个人笔记精准组合筛选。</li>
+                <li>任何页面按 <b>Ctrl + K</b>（或 <b>/</b>）唤起全站超级速搜——搜一个词（如「遍历」「熵」「贝叶斯」），同时召回词条、桥梁、实验、张力、微实验、每日精读、思想家与经典书单！</li>
+              </ul>
+              <div class="guide-hall-tip">✦ 彩蛋：顶栏随时按快捷键 N 可把刚读到的新概念「＋ 录新词」，即刻进导图并在同步时自动编号写入 Excel！</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分页 3：5 个真实实战剧本 -->
+        <div id="guide-pane-playbooks" class="guide-pane hidden">
+          <div class="muted-xs" style="line-height:1.6">下面 5 个剧本直接演示高阶用户如何在真实生活中调用本站，点击右侧按钮可立刻现场复现！</div>
+          <div class="guide-playbook-list">
+            <div class="guide-scenario">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b style="font-size:13.8px">📈 剧本 1 · 投资与风险决策：“为什么平均收益很高的策略，重仓却会爆仓？”</b>
+                <div style="display:flex;gap:5px">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="sim-erg">① 跑遍历性实验</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="exp-ltcm">② 看 LTCM 崩盘</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="studio-daily">③ 读第001篇验算</button>
+                </div>
+              </div>
+              <div class="guide-scenario-steps">
+                <span class="guide-step-pill">1. 拉凯利滑块看 100% 破产 vs 25% 复利</span> →
+                <span class="guide-step-pill">2. 复盘 1998 LTCM 诺奖团队如何死于肥尾杠杆</span> →
+                <span class="guide-step-pill">3. 做完每日精读 3 题一键点亮 9 个金融/概率核心词</span>
               </div>
             </div>
 
-            <div class="guide-route-card" style="border-top:2.5px solid var(--emerald)">
-              <div style="font-size:14px;font-weight:700;color:var(--text)">🗓️ 每天 10 分钟 · 自律通关成长</div>
-              <div class="muted-xs" style="line-height:1.55">不用面对 8,008 词发愁！跟着「30 天 90 黄金母模型」每日学 3 词，或读一篇深度长文答对 3 题一键批量点亮星图。</div>
-              <div class="guide-route-actions">
-                <button type="button" class="btn btn-xs btn-primary" data-guide-go="studio-30">🗓️ 30天通关路线</button>
-                <button type="button" class="btn btn-xs" data-guide-go="studio-daily">📖 每日精读验算</button>
-                <button type="button" class="btn btn-xs" data-guide-go="studio-fc">🎯 遗忘曲线闪卡</button>
+            <div class="guide-scenario">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b style="font-size:13.8px">🩺 剧本 2 · 体检与医疗决策：“指标异常/某药群体有效，我到底该怎么理性判断？”</b>
+                <div style="display:flex;gap:5px">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="sim-bayes">① 跑贝叶斯点阵</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="ten-med">② 拉循证⇄辨证天平</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="deb-med">③ 看中西医论战</button>
+                </div>
+              </div>
+              <div class="guide-scenario-steps">
+                <span class="guide-step-pill">1. 用 1,000 人微点阵算清低基础率下的真实患病概率</span> →
+                <span class="guide-step-pill">2. 理解群体 RCT 平均 vs 个体 N-of-1 时间序列张力</span> →
+                <span class="guide-step-pill">3. 祛魅不虚无：急重症守循证、慢病重个体稳态</span>
               </div>
             </div>
 
-            <div class="guide-route-card" style="border-top:2.5px solid var(--accent)">
-              <div style="font-size:14px;font-weight:700;color:var(--text)">🧩 带着现实难题来解惑 · 实战决策</div>
-              <div class="muted-xs" style="line-height:1.55">面对投资、职业、健康或管理困局？输入你的问题自动装配 8 枚跨学科模型会诊，或查 64 场经典实验与金融危机避坑。</div>
-              <div class="guide-route-actions">
-                <button type="button" class="btn btn-xs btn-primary" data-guide-go="diagnose">🧩 芒格问题诊断</button>
-                <button type="button" class="btn btn-xs" data-guide-go="experiments">🧪 64 实验与危机</button>
-                <button type="button" class="btn btn-xs" data-guide-go="debates">⚔️ 30 文明论战</button>
+            <div class="guide-scenario">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b style="font-size:13.8px">🧩 剧本 3 · 职业转型与复杂困局：“纠结转行/创业/带团队内耗，大脑一团乱麻？”</b>
+                <div style="display:flex;gap:5px">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="diagnose">① 进芒格诊断室</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="sim-path">② 看路径依赖锁定</button>
+                </div>
+              </div>
+              <div class="guide-scenario-steps">
+                <span class="guide-step-pill">1. 直接输入你的困惑自动装配 8 枚跨学科透镜</span> →
+                <span class="guide-step-pill">2. 一键复制「联合会诊超级 Prompt」让 AI 帮你拆解盲区</span> →
+                <span class="guide-step-pill">3. 点「存为个人专题」长期追踪这个议题</span>
               </div>
             </div>
 
-            <div class="guide-route-card" style="border-top:2.5px solid var(--purple)">
-              <div style="font-size:14px;font-weight:700;color:var(--text)">🛠️ 打造终身第二大脑 · 数据完全归你</div>
-              <div class="muted-xs" style="line-height:1.55">100% 纯离线、免登录、零追踪！进度自动存本地浏览器，随时一键导出 Obsidian 双链库、Anki 牌组或同步回 Excel 总库。</div>
-              <div class="guide-route-actions">
-                <button type="button" class="btn btn-xs btn-primary" data-guide-go="books">📚 264 挂钩书单</button>
-                <button type="button" class="btn btn-xs" data-guide-go="eco">📦 Obsidian/Anki</button>
-                <button type="button" class="btn btn-xs" data-guide-go="help">⌨️ 快捷键与同步</button>
+            <div class="guide-scenario">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b style="font-size:13.8px">📚 剧本 4 · 啃透一本大部头原典：“经典书买回来读不下去，或者读完就忘？”</b>
+                <div style="display:flex;gap:5px">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="books-front">① 看 24 部前沿经典</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="thinkers">② 逛 88 位思想家</button>
+                </div>
               </div>
+              <div class="guide-scenario-steps">
+                <span class="guide-step-pill">1. 在大师殿堂搜书并复制该书专属 3 问拆书 Prompt</span> →
+                <span class="guide-step-pill">2. 顺着书卡下方的 5–7 个核心词条胶囊进导图打通骨架</span> →
+                <span class="guide-step-pill">3. 读完点「✦ 亮词」并记读书金句，一键写回 Excel</span>
+              </div>
+            </div>
+
+            <div class="guide-scenario">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b style="font-size:13.8px">🔗 剧本 5 · 创意破壁：“如何把两个八竿子打不着的学科撞出新洞见？”</b>
+                <div style="display:flex;gap:5px">
+                  <button type="button" class="btn btn-xs btn-primary" data-guide-go="path">① 任意两科寻路</button>
+                  <button type="button" class="btn btn-xs" data-guide-go="prism">② 概念棱镜对照</button>
+                </div>
+              </div>
+              <div class="guide-scenario-steps">
+                <span class="guide-step-pill">1. 选任意两科（如中医学 ⇄ 信息论）自动算出最短桥梁链</span> →
+                <span class="guide-step-pill">2. 在概念棱镜看同一母词（如「熵」「留白」）跨学科折射</span> →
+                <span class="guide-step-pill">3. 用跨界碰撞灵感机随机撞出原创选题与论文切入点</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分页 4：AI 协同共学秘籍 -->
+        <div id="guide-pane-ai" class="guide-pane hidden">
+          <div class="muted-xs" style="line-height:1.65">本站刻意<b>不绑定任何收费 API</b>，而是把全站最精华的追问封装成了 <b>6 种高阶 Prompt 武器</b>：一键复制后粘贴进你顺手的任意 AI（Gemini / ChatGPT / Claude / DeepSeek / 豆包等），立刻拥有世界级私教！</div>
+          <div class="guide-hall-grid">
+            <div class="guide-hall-card">
+              <b>① 词条本质 + 带笔记追问（导图抽屉）</b>
+              <div class="muted-xs" style="line-height:1.6">8,008 条词条均配第一性原理追问；点<b>「带笔记复制」</b>会把你自己的感悟一起喂给 AI，请它专门挑刺和升华。</div>
+            </div>
+            <div class="guide-hall-card">
+              <b>② 264 部定制三问拆书（大师殿堂）</b>
+              <div class="muted-xs" style="line-height:1.6">彻底告别千书一面模板！每本书都紧扣真实核心论证、反方学术批评与当代迁移，10 分钟建立一本书的骨架。</div>
+            </div>
+            <div class="guide-hall-card">
+              <b>③ AI 双大师辩论剧场（30 文明论战）</b>
+              <div class="muted-xs" style="line-height:1.6">让爱因斯坦与玻尔、凯恩斯与哈耶克、孟子与荀子同台 3 回合交锋，把抽象学派之争变成身临其境的思维大片。</div>
+            </div>
+            <div class="guide-hall-card">
+              <b>④ 芒格联合会诊超级 Prompt（问题诊断室）</b>
+              <div class="muted-xs" style="line-height:1.6">把你的现实难题和自动选出的 8 枚跨门类模型打包成一场专家联合会诊，强迫 AI 给出反直觉盲区与行动清单。</div>
+            </div>
+            <div class="guide-hall-card">
+              <b>⑤ AI 苏格拉底考官评卷（遗忘曲线闪卡）</b>
+              <div class="muted-xs" style="line-height:1.6">结合你刚写的费曼大白话复述，让 AI 满分 10 分打分、指出最隐蔽的理解偏差，并抛 1 个反例考你失效边界。</div>
+            </div>
+            <div class="guide-hall-card">
+              <b>⑥ 88 位巨匠跨时空对谈（思想家星谱）</b>
+              <div class="muted-xs" style="line-height:1.6">直接邀请张仲景、庄子、香农、图灵或凯恩斯穿越到当代 AI 时代，以各自真实思想骨架与你展开书房对谈。</div>
+            </div>
+          </div>
+          <div class="info-block prompt-block" style="margin:0">
+            <div class="info-label">
+              <span style="color:var(--gold-text)">✦ 推荐搭配：万能「三轮苏格拉底追问法」把任何概念彻底打穿</span>
+              <button type="button" id="btnCopyUniversalAi" class="btn btn-xs btn-primary">一键复制万能三轮模板</button>
+            </div>
+            <p class="muted-xs" style="margin:0;line-height:1.7;color:var(--text-2)">
+              <b>第 1 轮（费曼校验）</b>：我用大白话复述一遍，请你指出哪句话最准、哪句话藏着致命偏差；<br/>
+              <b>第 2 轮（失效边界）</b>：请给我 1 个“看似完全符合该理论、实则会惨烈翻车”的真实反例；<br/>
+              <b>第 3 轮（生活迁移）</b>：结合我当下正在做的事（投资 / 职业 / 健康 / 管理），帮我设计 1 条明天就能执行的检核清单。
+            </p>
+          </div>
+        </div>
+
+        <!-- 分页 5：快捷键 · 手机 App · 数据主权 & FAQ -->
+        <div id="guide-pane-data" class="guide-pane hidden">
+          <div class="guide-hall-grid">
+            <div class="guide-hall-card">
+              <b>⌨️ 高频快捷键速查</b>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;color:var(--text-2);margin-top:2px">
+                <div><span class="kbd">Ctrl K</span> / <span class="kbd">/</span> 全站超级速搜</div>
+                <div><span class="kbd">F</span> 星图/导图沉浸全屏</div>
+                <div><span class="kbd">ESC</span> 退出全屏/关闭浮层</div>
+                <div><span class="kbd">←</span> <span class="kbd">→</span> 导图切上/下词条</div>
+                <div><span class="kbd">Space</span> 闪卡翻面揭晓</div>
+                <div><span class="kbd">N</span> 随时快速录新词</div>
+                <div><span class="kbd">?</span> 同步工作流与重置</div>
+              </div>
+            </div>
+            <div class="guide-hall-card">
+              <b>📱 3 步装成手机 0.1 秒离线 App（PWA）</b>
+              <ul>
+                <li>用手机浏览器（iOS Safari / 安卓 Chrome 或 Edge）打开线上网站链接；</li>
+                <li>点击浏览器菜单里的<b>「添加到主屏幕 / 安装应用」</b>；</li>
+                <li>桌面生成专属金色星象仪图标，以后<b>断网也能 0.1 秒秒开</b>刷闪卡、做微实验与 30 天打卡！</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="guide-faq-grid">
+            <div class="guide-faq-item">
+              <div class="q">Q1：8,008 个词条这么多，普通人怎么可能学得完？</div>
+              <div class="a">本来就不需要按顺序背完！把它当成你的<b>跨学科武器库</b>：平时只跟「30 天 90 黄金模型 + 每日精读」打牢底座，其余 7,900 词在读书、遇难题或好奇时按需查用、顺藤摸瓜点亮即可。</div>
+            </div>
+            <div class="guide-faq-item">
+              <div class="q">Q2：需要注册登录吗？我的进度和笔记会丢吗？</div>
+              <div class="a"><b>免登录、零后端、100% 隐私归你</b>！进度自动保存在当前浏览器本地；换设备或清理缓存前点顶栏绿色<b>「导出进度」</b>存下 JSON，随时可「导入」还原，零丢数据风险。</div>
+            </div>
+            <div class="guide-faq-item">
+              <div class="q">Q3：如果我在本地用，怎么和 Excel 母库双向同步？</div>
+              <div class="a">点顶栏「导出进度」拿到 JSON，关闭打开的 Excel 总库后双击文件夹里的 <b>同步更新.bat</b>，自动写回进度、笔记、书单、遗忘曲线、新词与 <b>每日认知拓展/*.md</b> 新文章并刷新网页！</div>
+            </div>
+            <div class="guide-faq-item">
+              <div class="q">Q4：怎么把内容带进我的 Obsidian 或 Anki？</div>
+              <div class="a">点顶栏<b>「生态导出」</b>，内置纯离线 ZIP 打包器可一键生成带 <code>[[双向链接]]</code> 的 Obsidian Vault（`.zip`）、UTF-8 BOM 的 Anki 牌组（`.tsv`）及 Markdown 复盘报告（`.md`）。</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="guide-foot">
-        <span class="muted-xs">💡 提示：任何页面按 <span class="kbd">Ctrl K</span> 可一秒瞬搜全站，点顶栏 <b>✨ 指南</b> 可随时重看本说明</span>
+        <span class="muted-xs">💡 提示：任何页面按 <span class="kbd">Ctrl K</span> 一秒瞬搜全站，点顶栏 <b>✨ 指南</b> 随时重看本手册</span>
         <div style="display:flex;gap:8px;align-items:center">
           <button type="button" id="btnStartTourFromGuide" class="btn btn-sm btn-primary">▶ 开启 1 分钟聚光灯互动导览</button>
-          <button type="button" id="btnGuideDone" class="btn btn-sm">直接开始探索</button>
+          <button type="button" id="btnGuideDone" class="btn btn-sm">开始探索星图</button>
         </div>
       </div>
     </div>
@@ -3748,9 +4138,7 @@
               syncCollectionSelectOptions();
             }
             saveProgress();
-            buildReverseKnowledgeIndex();
-      fillDynamicCounts();
-      try { if (!localStorage.getItem(GUIDE_SEEN_KEY) && welcomeRibbon) welcomeRibbon.classList.remove("hidden"); } catch (e) {}
+            fillDynamicCounts();
             refreshAllViews();
             showToast(`已合并 ${n} 条进度/笔记/记忆曲线/专题记录`);
           } catch (err) {
@@ -9665,8 +10053,58 @@
             openEcoExport();
           } else if (go === "help") {
             openHelp();
+          } else if (go === "mm-erg") {
+            openDisciplineInMindMap("D01", "D01-022");
+          } else if (go === "exp-ltcm") {
+            activeExpId = "EXP-56"; activeLabPane = "experiments"; switchTab("lab");
+          } else if (go === "sim-bayes") {
+            activeSimKey = "bayes"; activeLabPane = "sims"; switchTab("lab");
+          } else if (go === "ten-med") {
+            activeTensionId = "TEN-06"; tensionSliderVal = 50; activeLabPane = "tensions"; switchTab("lab");
+          } else if (go === "deb-med") {
+            activeDebateId = "DBT-21"; activeLabPane = "debates"; switchTab("lab");
+          } else if (go === "sim-path") {
+            activeSimKey = "pathdep"; activeLabPane = "sims"; switchTab("lab");
+          } else if (go === "books-front") {
+            booksViewMode = "books";
+            document.getElementById("bookStageFilter").value = "当代前沿";
+            switchTab("books"); renderBooksMode();
+            enhanceAllSelects(document.getElementById("booksCatalogWrap"));
+          } else if (go === "thinkers") {
+            booksViewMode = "thinkers"; switchTab("books"); renderBooksMode();
+          } else if (go === "path") {
+            activeLabPane = "path"; switchTab("lab");
+          } else if (go === "prism") {
+            activeLabPane = "prism"; switchTab("lab");
+          } else if (go === "cmd") {
+            openCmd();
           }
         });
+      });
+
+      // 指南 5 分页切换与万能 AI 三轮追问复制
+      function switchGuideTab(tabKey) {
+        ["overview", "halls", "playbooks", "ai", "data"].forEach(k => {
+          const p = document.getElementById("guide-pane-" + k);
+          if (p) p.classList.toggle("hidden", k !== tabKey);
+        });
+        document.querySelectorAll("#guideTabSwitch .guide-tab-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-gtab") === tabKey);
+        });
+      }
+      document.getElementById("guideTabSwitch").addEventListener("click", e => {
+        const b = e.target.closest("button[data-gtab]");
+        if (b) switchGuideTab(b.getAttribute("data-gtab"));
+      });
+      const btnCopyUniAi = document.getElementById("btnCopyUniversalAi");
+      if (btnCopyUniAi) btnCopyUniAi.addEventListener("click", () => {
+        copyText(
+          "请做我的跨学科苏格拉底私教，帮我用三轮追问彻底吃透【填入概念名称】：\n" +
+          "① 费曼校验：先听我用生活大白话复述一遍，请指出哪一句最抓本质、哪一句藏着隐蔽误解；\n" +
+          "② 失效边界：请给出 1 个「表面完全符合该理论、实际套用却会惨烈翻车」的真实反例与成立前提；\n" +
+          "③ 现实迁移：结合我目前关注的场景（投资 / 职业 / 健康 / 管理），帮我提炼 1 条明天就能执行的检核清单。",
+          "已复制万能三轮苏格拉底追问模板！"
+        );
       });
 
       // ── 1 分钟聚光灯互动导览（6 站手把手逛全站） ──
@@ -9790,7 +10228,9 @@
       window.addEventListener("resize", debounceFn(() => { if (tourActive) positionTourStep(); }, 80));
 
       // ── 启动初始化 ──
+      buildReverseKnowledgeIndex();
       fillDynamicCounts();
+      try { if (!localStorage.getItem(GUIDE_SEEN_KEY) && welcomeRibbon) welcomeRibbon.classList.remove("hidden"); } catch (e) {}
       initDomainSelects();
       initCaptureDiscSelect();
       initLabPathSelects();
