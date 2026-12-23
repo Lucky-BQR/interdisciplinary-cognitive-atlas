@@ -1,5 +1,5 @@
 // 跨学科认知星图 · PWA 离线缓存服务（Network-First 优先拉新 + 断网秒开）
-const CACHE_NAME = 'cog-atlas-v6.0.0';
+const CACHE_NAME = 'cog-atlas-v6.0.1';
 const PRECACHE_URLS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', event => {

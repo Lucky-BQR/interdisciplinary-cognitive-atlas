@@ -772,6 +772,17 @@
       flex-direction: column;
       align-items: center;
     }
+    .star-stage.fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      padding: 14px 20px 12px;
+      background: var(--canvas-bg);
+    }
     .star-viewport {
       width: 100%;
       aspect-ratio: 1 / 1;
@@ -780,6 +791,14 @@
       overflow: hidden;
       cursor: grab;
       touch-action: none;
+    }
+    .star-stage.fullscreen .star-viewport {
+      flex: 1;
+      width: 100%;
+      height: auto;
+      max-height: none;
+      aspect-ratio: auto;
+      min-height: 0;
     }
     .star-viewport:active { cursor: grabbing; }
     #constellationSvg {
@@ -793,22 +812,90 @@
       top: 12px;
       right: 12px;
       display: flex;
+      align-items: center;
       gap: 5px;
-      z-index: 5;
+      z-index: 6;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
-    .star-hint-chip {
+    .star-ctrl-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+    .star-top-left {
       position: absolute;
       top: 12px;
       left: 12px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      max-width: calc(100% - 260px);
+      pointer-events: none;
+    }
+    .star-hint-chip {
       font-size: 11px;
       color: var(--muted);
       background: var(--surface-soft);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 99px;
-      z-index: 5;
       pointer-events: none;
+    }
+    .star-fs-bar {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 5px 7px;
+      border-radius: 12px;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+      pointer-events: auto;
+    }
+    .star-stage.fullscreen .star-fs-bar { display: inline-flex; }
+    .star-fs-hint {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 5px;
+      white-space: nowrap;
+    }
+    /* 全屏态左下角极简聚焦浮卡（贴边不遮星象仪主体） */
+    .star-fs-focus {
+      display: none;
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      z-index: 8;
+      width: 300px;
+      max-width: calc(100% - 24px);
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-lg);
+      pointer-events: auto;
+    }
+    .star-stage.fullscreen .star-fs-focus.show { display: block; }
+    .star-stage.fullscreen .domain-legend {
+      margin-top: 8px;
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 720px) {
+      .star-stage.fullscreen { padding: 10px 10px 8px; }
+      .star-fs-hint { display: none; }
+      .star-fs-focus { width: calc(100% - 24px); bottom: 8px; padding: 10px 12px; }
     }
     .star-tooltip {
       position: absolute;
@@ -1988,14 +2075,26 @@
       </div>
 
       <div class="star-layout">
-        <div class="star-stage">
+        <div class="star-stage" id="starStage">
           <div class="star-viewport" id="starViewport">
-            <div class="star-hint-chip" id="starModeChip">单学科聚焦 · D01</div>
+            <div class="star-top-left">
+              <div class="star-hint-chip" id="starModeChip">单学科聚焦 · D01</div>
+              <div class="star-fs-bar" id="starFsBar">
+                <button type="button" class="btn btn-xs" id="btnStarFsGlobal" title="展开 80 学科全网全景">全网全景</button>
+                <button type="button" class="btn btn-xs" id="btnStarFsFlagship" title="高亮百词深挖殿堂">★ 百词殿堂</button>
+                <button type="button" class="btn btn-xs" id="btnStarFsReset" title="重置聚焦与视角">重置</button>
+                <span class="star-fs-hint">滚轮缩放 · 拖拽平移 · ESC 退出</span>
+              </div>
+            </div>
             <div class="star-controls">
               <button type="button" class="btn btn-icon" id="btnStarZoomIn" title="放大星图">＋</button>
               <button type="button" class="btn btn-icon" id="btnStarZoomOut" title="缩小星图">－</button>
               <button type="button" class="btn btn-icon" id="btnStarZoomFit" title="复位比例">◎</button>
+              <span class="star-ctrl-sep" aria-hidden="true"></span>
+              <button type="button" class="btn btn-xs" id="btnStarExportPng" style="height:30px" title="导出 2K 高清星象仪 PNG 壁纸">PNG</button>
+              <button type="button" class="btn btn-xs btn-primary" id="btnStarFullscreen" style="height:30px" title="沉浸全屏浏览星象仪（快捷键 F / ESC 退出）" aria-pressed="false">⛶ 全屏</button>
             </div>
+            <div class="star-fs-focus" id="starFsFocus"></div>
             <div class="star-tooltip" id="starTooltip"></div>
             <svg id="constellationSvg" viewBox="-555 -555 1110 1110"></svg>
           </div>
@@ -2392,10 +2491,11 @@
         <div>
           <div class="info-label"><span>键盘快捷键</span></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--text-2)">
-            <div><span class="kbd">Ctrl K</span> 或 <span class="kbd">/</span> &nbsp;全站四合一速搜</div>
+            <div><span class="kbd">Ctrl K</span> 或 <span class="kbd">/</span> &nbsp;全站超级速搜</div>
+            <div><span class="kbd">F</span> &nbsp;星象仪 / 思维导图全屏</div>
             <div><span class="kbd">←</span> / <span class="kbd">→</span> &nbsp;思维导图切换词条</div>
-            <div><span class="kbd">Space</span> &nbsp;闪卡台揭晓本质</div>
             <div><span class="kbd">ESC</span> &nbsp;退出全屏 / 关闭抽屉</div>
+            <div><span class="kbd">Space</span> &nbsp;闪卡台揭晓本质</div>
             <div><span class="kbd">N</span> &nbsp;快速录入新词条</div>
             <div><span class="kbd">?</span> &nbsp;打开或关闭本指南</div>
           </div>
@@ -3077,6 +3177,18 @@
       // ── 导航切换 ──
       let activeTab = "starmap";
       function switchTab(tab) {
+        if (tab !== "starmap") {
+          const starSt = document.getElementById("starStage");
+          if (starSt && starSt.classList.contains("fullscreen")) setStarFullscreen(false);
+        }
+        if (tab !== "mindmap") {
+          const mmSt = document.getElementById("mmStage");
+          if (mmSt && mmSt.classList.contains("fullscreen")) {
+            mmSt.classList.remove("fullscreen");
+            const b = document.getElementById("btnMmFullscreen");
+            if (b) b.textContent = "⛶ 全屏";
+          }
+        }
         activeTab = tab;
         ["starmap", "mindmap", "lab", "studio", "books", "lexicon"].forEach(t => {
           const sec = document.getElementById("view-" + t);
@@ -3436,15 +3548,15 @@
           html += `</g>`;
         });
 
-        // 中心星盘枢纽（较长名称自动分成优雅两行，不截断）
+        // 中心星盘枢纽（优先按显式换行与词意分行，避免硬拆汉字词）
         const flagDomCount = new Set([...FLAGSHIP_CODES].map(c => DISC_MAP[c].domain)).size;
         const centerTitle = focusTrack
           ? focusTrack.title
           : ((starFlagshipOnly && !hoveredStarDisc)
-            ? `${FLAGSHIP_CODES.size} 座百词殿堂`
+            ? `${FLAGSHIP_CODES.size} 座\n百词殿堂`
             : (focusBridge
               ? DATA.bridges.find(b => b.id === focusBridge).title
-              : (focusDisc ? DISC_MAP[focusDisc].name : `${DATA.disciplines.length} 学科全域网`)));
+              : (focusDisc ? DISC_MAP[focusDisc].name : `${DATA.disciplines.length} 学科\n全域星网`)));
         const centerSub = focusTrack
           ? `${focusTrack.codes.length} 学科主题航线`
           : ((starFlagshipOnly && !hoveredStarDisc)
@@ -3452,10 +3564,17 @@
             : (focusBridge
               ? `${activeCodes.size} 学科同构共振`
               : (focusDisc ? `${focusDisc} · ${(CONCEPTS_BY_DISC[focusDisc] || []).length} 词条` : `${DATA.bridges.length} 条跨界桥梁`)));
-        const twoLine = centerTitle.length > 7;
-        const cut = twoLine ? Math.ceil(Math.min(centerTitle.length, 14) / 2) : centerTitle.length;
-        const line1 = centerTitle.slice(0, cut);
-        const line2 = twoLine ? centerTitle.slice(cut, cut + 7) : "";
+        let line1 = centerTitle, line2 = "";
+        if (centerTitle.includes("\n")) {
+          const parts = centerTitle.split("\n");
+          line1 = parts[0];
+          line2 = parts[1] || "";
+        } else if (centerTitle.length > 7) {
+          const cut = Math.ceil(Math.min(centerTitle.length, 14) / 2);
+          line1 = centerTitle.slice(0, cut);
+          line2 = centerTitle.slice(cut, cut + 7);
+        }
+        const twoLine = Boolean(line2);
         html += `<g id="starCenterHub" style="cursor:pointer">`;
         html += `<circle cx="0" cy="0" r="68" fill="var(--svg-hub-bg)" stroke="var(--gold)" stroke-opacity="0.45" stroke-width="1.4" />`;
         html += `<circle cx="0" cy="0" r="61" fill="none" stroke="var(--svg-ring)" stroke-width="0.8" stroke-dasharray="2 3" />`;
@@ -3486,11 +3605,77 @@
         if (fNum) fNum.textContent = String(FLAGSHIP_CODES.size);
       }
 
+      function renderStarFsFocus() {
+        const box = document.getElementById("starFsFocus");
+        if (!box) return;
+        const gBtn = document.getElementById("btnStarFsGlobal");
+        const fBtn = document.getElementById("btnStarFsFlagship");
+        if (gBtn) gBtn.classList.toggle("btn-primary", !starFlagshipOnly && !selectedTrackId && !selectedBridgeId && !selectedStarDisc && starDomainFilterVal === "ALL");
+        if (fBtn) fBtn.classList.toggle("btn-gold", starFlagshipOnly);
+
+        if (selectedTrackId) {
+          const tr = LEARNING_TRACKS.find(t => t.id === selectedTrackId);
+          if (tr) {
+            box.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">
+                <span class="badge badge-gold">✦ 研学航线 · ${escapeHtml(tr.tag)}</span>
+                <button type="button" class="btn btn-xs" data-fs-clear="1" title="回到全网全景">✕</button>
+              </div>
+              <div class="serif" style="font-size:15px;font-weight:700;line-height:1.35">${escapeHtml(tr.title)}</div>
+              <p class="muted-xs clamp-2" style="margin:5px 0 8px;line-height:1.5">${escapeHtml(tr.desc)}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                ${tr.codes.slice(0, 6).map(c => `<button type="button" class="btn btn-xs" data-fs-mm="${c}">${c}</button>`).join("")}
+              </div>`;
+            box.classList.add("show");
+            return;
+          }
+        }
+        if (selectedBridgeId) {
+          const br = BRIDGE_MAP[selectedBridgeId];
+          if (br) {
+            box.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">
+                <span class="badge badge-gold">跨界桥梁 · ${escapeHtml(br.id)}</span>
+                <button type="button" class="btn btn-xs" data-fs-clear="1" title="回到全网全景">✕</button>
+              </div>
+              <div class="serif" style="font-size:15px;font-weight:700;line-height:1.35">${escapeHtml(br.title)}</div>
+              <p class="muted-xs clamp-2" style="margin:5px 0 8px;line-height:1.5">${escapeHtml(br.mech)}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px">
+                ${br.codes.slice(0, 6).map(c => `<button type="button" class="btn btn-xs" data-fs-mm="${c}">${c} ${escapeHtml((DISC_MAP[c] || {}).name ? DISC_MAP[c].name.slice(0, 4) : "")}</button>`).join("")}
+              </div>`;
+            box.classList.add("show");
+            return;
+          }
+        }
+        if (selectedStarDisc && DISC_MAP[selectedStarDisc]) {
+          const d = DISC_MAP[selectedStarDisc];
+          const p = discProgress(d.code);
+          const brCnt = DATA.bridges.filter(b => b.codes.includes(d.code)).length;
+          const col = DOMAIN_COLOR[d.domain] || "var(--accent)";
+          box.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px">
+              <span class="badge badge-muted"><i style="display:inline-block;width:6px;height:6px;border-radius:50%;background:${col};margin-right:4px"></i>${escapeHtml(d.domain.split("、")[1] || d.domain)}</span>
+              <button type="button" class="btn btn-xs" data-fs-clear="1" title="回到全网全景">✕</button>
+            </div>
+            <div class="serif" style="font-size:15.5px;font-weight:700;line-height:1.3">${escapeHtml(d.code + " " + d.name)}</div>
+            <p class="muted-xs clamp-2" style="margin:5px 0 8px;line-height:1.5">${escapeHtml(d.essence)}</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <span class="muted-xs">词条 <b>${p.total}</b> · 已亮 <b style="color:var(--emerald)">${p.lit}</b> · 桥梁 <b>${brCnt}</b></span>
+              <button type="button" class="btn btn-xs btn-primary" data-fs-mm="${d.code}">思维导图 →</button>
+            </div>`;
+          box.classList.add("show");
+          return;
+        }
+        box.classList.remove("show");
+        box.innerHTML = "";
+      }
+
       function renderStarMap() {
         renderStarSvg();
         renderStarInspector();
         renderBridgePills();
         renderDomainLegend();
+        renderStarFsFocus();
       }
 
       function renderDomainLegend() {
@@ -3721,14 +3906,26 @@
         `;
       }
 
-      // 星图交互：悬停预览、点击锁定、滚轮缩放、拖拽平移
+      // 星图交互：悬停预览、点击锁定、滚轮缩放、拖拽平移（兼容普通 1:1 与宽屏全屏精确换算）
       const starVp = document.getElementById("starViewport");
       const starSvg = document.getElementById("constellationSvg");
       const starTip = document.getElementById("starTooltip");
       let starDrag = null;
 
+      function starScreenToSvg(clientX, clientY) {
+        const rect = starVp.getBoundingClientRect();
+        const s = Math.min(rect.width, rect.height) || 1;
+        const ox = rect.left + (rect.width - s) / 2;
+        const oy = rect.top + (rect.height - s) / 2;
+        return {
+          x: starView.x + ((clientX - ox) / s) * starView.w,
+          y: starView.y + ((clientY - oy) / s) * starView.h,
+          scale: s
+        };
+      }
+
       starVp.addEventListener("pointerdown", e => {
-        if (e.target.closest(".star-controls")) return;
+        if (e.target.closest(".star-controls, .star-fs-bar, .star-fs-focus")) return;
         starDrag = { x: e.clientX, y: e.clientY, vx: starView.x, vy: starView.y, moved: false };
       });
       window.addEventListener("pointermove", e => {
@@ -3737,8 +3934,9 @@
         if (Math.abs(dx) + Math.abs(dy) > 4) starDrag.moved = true;
         if (starDrag.moved) {
           const rect = starVp.getBoundingClientRect();
-          starView.x = starDrag.vx - (dx / rect.width) * starView.w;
-          starView.y = starDrag.vy - (dy / rect.height) * starView.h;
+          const s = Math.min(rect.width, rect.height) || 1;
+          starView.x = starDrag.vx - (dx / s) * starView.w;
+          starView.y = starDrag.vy - (dy / s) * starView.h;
           applyStarViewBox();
         }
       });
@@ -3751,11 +3949,10 @@
         } else starDrag = null;
       });
       starVp.addEventListener("wheel", e => {
+        if (e.target.closest(".star-fs-focus")) return;
         e.preventDefault();
-        const rect = starVp.getBoundingClientRect();
-        const fx = (e.clientX - rect.left) / rect.width;
-        const fy = (e.clientY - rect.top) / rect.height;
-        zoomStar(e.deltaY > 0 ? 1.12 : 0.89, starView.x + fx * starView.w, starView.y + fy * starView.h);
+        const pt = starScreenToSvg(e.clientX, e.clientY);
+        zoomStar(e.deltaY > 0 ? 1.12 : 0.89, pt.x, pt.y);
       }, { passive: false });
 
       starSvg.addEventListener("mousemove", e => {
@@ -3920,6 +4117,95 @@
       document.getElementById("btnStarZoomIn").addEventListener("click", () => zoomStar(0.82));
       document.getElementById("btnStarZoomOut").addEventListener("click", () => zoomStar(1.22));
       document.getElementById("btnStarZoomFit").addEventListener("click", resetStarCamera);
+
+      // 星象仪沉浸全屏切换（支持按钮、快捷键 F 与 ESC 退出）
+      function setStarFullscreen(forceOn) {
+        const st = document.getElementById("starStage");
+        const btn = document.getElementById("btnStarFullscreen");
+        if (!st || !btn) return;
+        const on = typeof forceOn === "boolean"
+          ? (st.classList.toggle("fullscreen", forceOn), forceOn)
+          : st.classList.toggle("fullscreen");
+        btn.textContent = on ? "✕ 退出全屏" : "⛶ 全屏";
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        document.body.style.overflow = on ? "hidden" : "";
+        starTip.classList.remove("show");
+        renderStarFsFocus();
+      }
+      document.getElementById("btnStarFullscreen").addEventListener("click", () => setStarFullscreen());
+      document.getElementById("btnStarFsGlobal").addEventListener("click", () => {
+        document.getElementById("btnStarGlobal").click();
+      });
+      document.getElementById("btnStarFsFlagship").addEventListener("click", () => {
+        document.getElementById("btnStarFlagship").click();
+      });
+      document.getElementById("btnStarFsReset").addEventListener("click", () => {
+        document.getElementById("btnResetStar").click();
+      });
+      document.getElementById("starFsFocus").addEventListener("click", e => {
+        const mm = e.target.closest("button[data-fs-mm]");
+        if (mm) {
+          setStarFullscreen(false);
+          openDisciplineInMindMap(mm.getAttribute("data-fs-mm"));
+          return;
+        }
+        const clr = e.target.closest("button[data-fs-clear]");
+        if (clr) {
+          document.getElementById("btnStarGlobal").click();
+        }
+      });
+
+      // 星象仪 2K 超清 PNG 壁纸导出（纯离线解析当前主题 CSS 变量为实色）
+      document.getElementById("btnStarExportPng").addEventListener("click", () => {
+        const cs = getComputedStyle(document.documentElement);
+        const resolveVar = name => cs.getPropertyValue(name).trim() || "#0b1120";
+        const bgHex = resolveVar("--canvas-bg");
+        const mutedHex = resolveVar("--muted");
+        const vx = starView.x, vy = starView.y, vw = starView.w, vh = starView.h;
+        const size = 2220;
+
+        let inner = document.getElementById("constellationSvg").innerHTML;
+        inner = inner.replace(/var\((--[a-zA-Z0-9-]+)\)/g, (_, v) => resolveVar(v));
+        const modeText = (document.getElementById("starModeChip") || {}).textContent || "人类文明星象仪";
+        const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}">
+          <rect x="${vx.toFixed(1)}" y="${vy.toFixed(1)}" width="${vw.toFixed(1)}" height="${vh.toFixed(1)}" fill="${bgHex}"/>
+          <g font-family="PingFang SC, Microsoft YaHei, sans-serif">${inner}</g>
+        </svg>`;
+        const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = bgHex;
+          ctx.fillRect(0, 0, size, size);
+          ctx.drawImage(img, 0, 0, size, size);
+          // 底部优雅微水印
+          ctx.font = '500 24px "PingFang SC", "Microsoft YaHei", sans-serif';
+          ctx.fillStyle = mutedHex;
+          ctx.globalAlpha = 0.72;
+          ctx.textAlign = "center";
+          ctx.fillText(`人类文明星象仪 · ${DATA.disciplines.length} 学科 × ${DATA.bridges.length} 跨界同构桥梁 · ${modeText}`, size / 2, size - 36);
+          URL.revokeObjectURL(url);
+          const safeTag = modeText.replace(/[^\u4e00-\u9fa5A-Za-z0-9_-]+/g, "_").replace(/^_|_$/g, "").slice(0, 28) || "全景";
+          canvas.toBlob(pngBlob => {
+            if (!pngBlob) { showToast("星图导出失败，请重试"); return; }
+            const pUrl = URL.createObjectURL(pngBlob);
+            const a = document.createElement("a");
+            a.href = pUrl;
+            a.download = `人类文明星象仪_${safeTag}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(pUrl), 500);
+            showToast(`已导出 2K 高清星象仪壁纸：人类文明星象仪_${safeTag}.png`);
+          }, "image/png");
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); showToast("星图壁纸导出失败，请重试"); };
+        img.src = url;
+      });
 
       // =========================================================================
       // VIEW 2: 殿堂级交互思维导图（双翼平衡导图 + 360° 径向星图 + 卡片大纲 + 悬浮抽屉）
@@ -6070,6 +6356,11 @@
         const tag = (document.activeElement && document.activeElement.tagName) || "";
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         if (e.key === "Escape") {
+          const starSt = document.getElementById("starStage");
+          if (starSt && starSt.classList.contains("fullscreen")) {
+            setStarFullscreen(false);
+            return;
+          }
           const st = document.getElementById("mmStage");
           if (st && st.classList.contains("fullscreen")) {
             st.classList.remove("fullscreen");
@@ -6078,6 +6369,14 @@
             return;
           }
           if (mmDrawerOpen) { mmDrawerOpen = false; syncMmDrawerClass(); return; }
+        }
+        if (e.key.toLowerCase() === "f" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (activeTab === "starmap") { e.preventDefault(); setStarFullscreen(); return; }
+          if (activeTab === "mindmap" && mmMode !== "outline") {
+            e.preventDefault();
+            document.getElementById("btnMmFullscreen").click();
+            return;
+          }
         }
         if (e.key === "/") { e.preventDefault(); openCmd(); return; }
         if (e.key.toLowerCase() === "n") { e.preventDefault(); openCapture(); return; }
