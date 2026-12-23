@@ -507,6 +507,12 @@ def load_daily_articles(valid_cids):
         low = (fn + ' ' + title + ' ' + theme_str + ' ' + summary).lower()
         if '信息熵' in low or '香农熵' in low or '热力学熵' in low:
             sim_key = 'entropy'
+        elif '谢林' in low or '隔离相变' in low:
+            sim_key = 'schelling'
+        elif '群体免疫' in low or '传染动力学' in low or 'sir' in low or '基本再生数' in low:
+            sim_key = 'sir'
+        elif '囚徒困境' in low or '一报还一报' in low or '重复博弈' in low or '合作的演化' in low:
+            sim_key = 'pd'
         elif '遍历' in low or '凯利' in low:
             sim_key = 'ergodicity'
         elif '肥尾' in low or '极限定理' in low or '幂律' in low:
