@@ -92,7 +92,7 @@ def merge_pool(wb, disc_by_name):
     lib_rows = data_rows(lib)
     max_no = {}
     for r in lib_rows:
-        m = re.match(r'(D\d{2})-(\d+)$', s(lib.cell(r, 1).value))
+        m = re.match(r'(D\d{2,3})-(\d+)$', s(lib.cell(r, 1).value))
         if m:
             max_no[m.group(1)] = max(max_no.get(m.group(1), 0), int(m.group(2)))
     existing = {(s(lib.cell(r, 3).value), s(lib.cell(r, 6).value)) for r in lib_rows}
@@ -184,14 +184,14 @@ def import_progress(wb):
     existing_pairs = {(s(lib.cell(r, 3).value), s(lib.cell(r, 6).value)) for r in lib_rows}
     max_no = {}
     for r in lib_rows:
-        m = re.match(r'(D\d{2})-(\d+)$', s(lib.cell(r, 1).value))
+        m = re.match(r'(D\d{2,3})-(\d+)$', s(lib.cell(r, 1).value))
         if m:
             max_no[m.group(1)] = max(max_no.get(m.group(1), 0), int(m.group(2)))
     ov = wb[S_OVERVIEW]
     disc_by_code = {}
     for r in range(1, ov.max_row + 1):
         c = s(ov.cell(r, 1).value)
-        if re.match(r'D\d{2}$', c):
+        if re.match(r'D\d{2,3}$', c):
             disc_by_code[c] = {'domain': s(ov.cell(r, 2).value), 'name': s(ov.cell(r, 3).value)}
 
     latest_c, latest_b, new_items = {}, {}, []
@@ -357,7 +357,7 @@ def build_data(wb, synced_at):
     hdr_row = next(r for r in range(1, 30) if s(ov.cell(r, 1).value) == '编号')
     for r in range(hdr_row + 1, ov.max_row + 1):
         code = s(ov.cell(r, 1).value)
-        if not re.match(r'D\d{2}$', code):
+        if not re.match(r'D\d{2,3}$', code):
             continue
         dom = s(ov.cell(r, 2).value)
         if dom not in domains:
@@ -373,7 +373,7 @@ def build_data(wb, synced_at):
     bridges = []
     for r in data_rows(ws):
         v = [ws.cell(r, c).value for c in range(1, 7)]
-        bc = [c for c in dict.fromkeys(re.findall(r'D\d{2}', s(v[2]))) if c in codes]
+        bc = [c for c in dict.fromkeys(re.findall(r'\bD\d{2,3}\b', s(v[2]))) if c in codes]
         bridges.append({'id': s(v[0]), 'title': s(v[1]), 'codes': bc, 'terms': s(v[3]),
                         'mech': s(v[4]), 'prompt': s(v[5])})
 
@@ -385,7 +385,7 @@ def build_data(wb, synced_at):
         if not d:
             print(f'      ⚠ 书单第{r}行学科「{s(v[2])}」未在总览表中找到，已跳过')
             continue
-        b_concepts = list(dict.fromkeys(re.findall(r'D\d{2}-\d{3}', s(v[10]))))
+        b_concepts = list(dict.fromkeys(re.findall(r'\bD\d{2,3}-\d{3}\b', s(v[10]))))
         books.append({'id': s(v[0]), 'code': d['code'], 'domain': d['domain'], 'disc': d['name'],
                       'title': s(v[4]), 'author': s(v[5]), 'stage': s(v[3]), 'value': s(v[6]),
                       'prompt': s(v[7]), 'status': s(v[8]) or '未读', 'note': s(v[9]),
@@ -415,9 +415,12 @@ def build_data(wb, synced_at):
     # 自动刷新 Excel 标题中的统计数字，避免文案与实际数据脱节
     n_c, n_b, n_br, n_d = len(concepts), len(books), len(bridges), len(disciplines)
     n_flag = sum(1 for c in codes if disc_counts.get(c, 0) >= 50)
+    n_super = sum(1 for c in codes if disc_counts.get(c, 0) >= 180)
     n_skel = n_d - n_flag
-    ov['A2'] = f'全学科 100% 已点亮核心骨架词库（共 {n_c:,} 个核心元词条 + {n_b} 部大师必读经典 + {n_br} 条跨学科同构桥梁）'
-    ov['E7'] = (f'✦ 全部 {n_flag} 座百词深挖殿堂 100% 大圆满'
+    ov['A1'] = f'个人跨学科认知体系总库 · {len(domains)} 大人类文明门类 × {n_d} 核心学科全景图与大师著作总览'
+    ov['A2'] = f'全学科 100% 已点亮核心词库（共 {n_c:,} 个核心元词条 + {n_b} 部大师必读经典 + {n_br} 条跨学科同构桥梁）'
+    ov['C7'] = f'{n_d} 个学科核心殿堂 100% 全部就位'
+    ov['E7'] = (f'✦ 全部 {n_flag} 座百词殿堂大圆满（含 {n_super} 座 200 词超级旗舰）'
                 if n_skel == 0 else f'含 {n_flag} 个百词深挖殿堂样板 + {n_skel} 个十二词基石骨架')
     wb[S_LIB]['A1'] = f'全域 {n_d} 学科核心元词条总库（共 {n_c:,} 个核心锚点 · {len(domains)} 大门类全覆盖）'
     wb[S_BRIDGE]['A1'] = f'跨学科底层同构连接桥梁（{n_br} 条打通东西方哲宗、音乐艺术、临床医疗与数理AI的超维枢纽）'
@@ -480,7 +483,7 @@ def load_daily_articles(valid_cids):
         m_diff = re.search(r'\*\*难度\*\*[：:]\s*([^\n*]+?)(?:\s*\*\*|$)', txt)
         m_dur = re.search(r'\*\*预计用时\*\*[：:]\s*([^\n]+)', txt)
         # 优先提取头部声明词条，再补充正文全部合法词条
-        cids = [c for c in dict.fromkeys(re.findall(r'D\d{2}-\d{3}', txt)) if c in valid_cids]
+        cids = [c for c in dict.fromkeys(re.findall(r'\bD\d{2,3}-\d{3}\b', txt)) if c in valid_cids]
         # 提取费曼大白话一句话精要（若无则取第 1 个引用块）
         m_feyn = re.search(r'\*\*费曼大白话版\*\*[^\n]*\n+>\s*(.+)', txt)
         summary = m_feyn.group(1).strip() if m_feyn else (m_theme.group(1).strip() if m_theme else title)
@@ -559,7 +562,7 @@ def main():
     disc_by_name = {}
     for r in range(1, ov.max_row + 1):
         code = s(ov.cell(r, 1).value)
-        if re.match(r'D\d{2}$', code):
+        if re.match(r'D\d{2,3}$', code):
             disc_by_name[s(ov.cell(r, 3).value)] = {'code': code, 'domain': s(ov.cell(r, 2).value)}
     merge_pool(wb, disc_by_name)
     synced_at = import_progress(wb)
