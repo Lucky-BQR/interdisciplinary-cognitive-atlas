@@ -2271,6 +2271,146 @@
       .bayes-matrix { grid-template-columns: repeat(25, minmax(0, 1fr)); }
     }
 
+
+    /* ── v7.1 新增：新手指南弹窗 / 迎新轻浮条 / 6站聚光灯互动导览 / 词条反向知识星链 ── */
+    .guide-modal {
+      width: min(790px, calc(100vw - 24px));
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+    .guide-hero {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--gold-soft), transparent 65%);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .guide-body {
+      padding: 16px 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .guide-pillars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .guide-pillar {
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+    .guide-pillar .t { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .guide-pillar .d { font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+    .guide-routes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }
+    .guide-route-card {
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color var(--trans);
+    }
+    .guide-route-card:hover { border-color: var(--border-strong); }
+    .guide-route-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+    .guide-foot {
+      padding: 13px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--canvas-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 首次访问底部轻巧迎新浮条（绝不遮挡星象仪主体） */
+    .welcome-ribbon {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 24px);
+      padding: 9px 14px;
+      border-radius: 99px;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .welcome-ribbon.hidden { display: none; }
+
+    /* 1 分钟聚光灯互动导览 */
+    .tour-ring {
+      position: fixed;
+      z-index: 2100;
+      border-radius: 12px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 9999px rgba(5, 10, 22, 0.66), 0 0 24px rgba(230, 185, 107, 0.55);
+      pointer-events: none;
+      transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-ring.hidden, .tour-pop.hidden { display: none; }
+    .tour-pop {
+      position: fixed;
+      z-index: 2110;
+      width: min(370px, calc(100vw - 24px));
+      padding: 15px 17px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: top 220ms ease, left 220ms ease;
+    }
+
+    /* 概念详情抽屉 · 全网反向知识星链 */
+    .rev-links-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(230, 185, 107, 0.34);
+      background: var(--gold-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rev-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .rev-tag { font-size: 11px; font-weight: 700; color: var(--gold-text); margin-right: 2px; white-space: nowrap; }
+
+    @media (max-width: 780px) {
+      .guide-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-routes { grid-template-columns: 1fr; }
+      .welcome-ribbon { border-radius: 16px; bottom: 10px; padding: 10px 12px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2319,6 +2459,7 @@
           <span id="dirtyBadge" class="dirty-badge hidden">0</span>
         </button>
         <button type="button" id="btnImportProgress" class="btn btn-sm" style="padding:5px 8px" title="导入其他浏览器或电脑导出的进度文件">导入</button>
+        <button type="button" id="btnOpenGuide" class="btn btn-sm" style="padding:5px 8px;border-color:rgba(230,185,107,0.5);color:var(--gold-text)" title="30 秒看懂本站怎么用 · 场景上手路径与 1 分钟互动导览">✨ 指南</button>
         <button type="button" id="btnOpenHelp" class="btn btn-icon" style="width:31px;height:31px" title="快捷键、同步工作流与本地缓存管理 (?)" aria-label="帮助与快捷键">?</button>
         <input type="file" id="progressFileInput" accept=".json,application/json" class="hidden" />
       </div>
@@ -2807,6 +2948,123 @@
   </div>
 
   <!-- 快捷键与闭环工作流指南 Modal -->
+
+  <!-- 新手指南 & 场景地图弹窗（30 秒看懂本站是干啥用的） -->
+  <div id="guideBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="网站使用教程与上手指南">
+    <div class="guide-modal">
+      <div class="guide-hero">
+        <div>
+          <span class="badge badge-gold">✨ 30 秒看懂「跨学科认知星图」</span>
+          <h2 class="serif" style="margin:7px 0 4px;font-size:21px;line-height:1.3">这不只是一本词典，而是一座装在浏览器里的「活体通识学院」</h2>
+          <p class="muted-xs" style="margin:0;color:var(--text-2);line-height:1.65;max-width:640px">
+            它把人类 <b>12 大文明门类 × 80 门学科 × 8,008 个底层模型</b> 连成一张可交互星网——帮你跳出单一专业视野，用跨学科视角看透复杂问题，并把“收藏过的概念”真正内化成能推导、能实验、能决策的能力。
+          </p>
+        </div>
+        <button type="button" id="btnCloseGuide" class="kbd" title="关闭指南 (ESC)">ESC</button>
+      </div>
+
+      <div class="guide-body">
+        <div>
+          <div class="info-label"><span>一、四个核心动作，秒懂它怎么帮你升级认知</span></div>
+          <div class="guide-pillars">
+            <div class="guide-pillar">
+              <div class="t">🌌 俯瞰全局</div>
+              <div class="d">在全屏人类文明星象仪里，一眼看清 80 门学科如何靠 50 条底层同构桥梁暗中相连。</div>
+            </div>
+            <div class="guide-pillar">
+              <div class="t">🧭 拆透单科</div>
+              <div class="d">每门学科 100 个金字塔词条，点开任一词条自动聚合关联书单、实验、张力与失效边界。</div>
+            </div>
+            <div class="guide-pillar">
+              <div class="t">🎛️ 推演与辩证</div>
+              <div class="d">7 合 1 思想实验室：拉滑块做交互微实验、用芒格模型会诊难题、看 64 经典实验复现纠偏。</div>
+            </div>
+            <div class="guide-pillar">
+              <div class="t">🌱 真正内化</div>
+              <div class="d">30 天黄金模型打卡 + 每日精读 3 题验算 + SM-2 遗忘曲线闪卡，把 8,008 词一颗颗点亮。</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="info-label"><span>二、我现在该从哪点起？（按你的需求选一条，点击直达实操）</span></div>
+          <div class="guide-routes">
+            <div class="guide-route-card" style="border-top:2.5px solid var(--gold)">
+              <div style="font-size:14px;font-weight:700;color:var(--text)">🌍 第一次来逛展 · 3 分钟震撼体验</div>
+              <div class="muted-xs" style="line-height:1.55">最推荐给新朋友！先沉浸看全屏人类文明星盘，再拉滑块亲眼看“平均稳赚的游戏为何让人破产”，再感受辩证天平。</div>
+              <div class="guide-route-actions">
+                <button type="button" class="btn btn-xs btn-primary" data-guide-go="star-fs">⛶ 全屏看星象仪</button>
+                <button type="button" class="btn btn-xs" data-guide-go="sim-erg">🎲 跑遍历性实验</button>
+                <button type="button" class="btn btn-xs" data-guide-go="tensions">⚖️ 拉二元张力</button>
+              </div>
+            </div>
+
+            <div class="guide-route-card" style="border-top:2.5px solid var(--emerald)">
+              <div style="font-size:14px;font-weight:700;color:var(--text)">🗓️ 每天 10 分钟 · 自律通关成长</div>
+              <div class="muted-xs" style="line-height:1.55">不用面对 8,008 词发愁！跟着「30 天 90 黄金母模型」每日学 3 词，或读一篇深度长文答对 3 题一键批量点亮星图。</div>
+              <div class="guide-route-actions">
+                <button type="button" class="btn btn-xs btn-primary" data-guide-go="studio-30">🗓️ 30天通关路线</button>
+                <button type="button" class="btn btn-xs" data-guide-go="studio-daily">📖 每日精读验算</button>
+                <button type="button" class="btn btn-xs" data-guide-go="studio-fc">🎯 遗忘曲线闪卡</button>
+              </div>
+            </div>
+
+            <div class="guide-route-card" style="border-top:2.5px solid var(--accent)">
+              <div style="font-size:14px;font-weight:700;color:var(--text)">🧩 带着现实难题来解惑 · 实战决策</div>
+              <div class="muted-xs" style="line-height:1.55">面对投资、职业、健康或管理困局？输入你的问题自动装配 8 枚跨学科模型会诊，或查 64 场经典实验与金融危机避坑。</div>
+              <div class="guide-route-actions">
+                <button type="button" class="btn btn-xs btn-primary" data-guide-go="diagnose">🧩 芒格问题诊断</button>
+                <button type="button" class="btn btn-xs" data-guide-go="experiments">🧪 64 实验与危机</button>
+                <button type="button" class="btn btn-xs" data-guide-go="debates">⚔️ 30 文明论战</button>
+              </div>
+            </div>
+
+            <div class="guide-route-card" style="border-top:2.5px solid var(--purple)">
+              <div style="font-size:14px;font-weight:700;color:var(--text)">🛠️ 打造终身第二大脑 · 数据完全归你</div>
+              <div class="muted-xs" style="line-height:1.55">100% 纯离线、免登录、零追踪！进度自动存本地浏览器，随时一键导出 Obsidian 双链库、Anki 牌组或同步回 Excel 总库。</div>
+              <div class="guide-route-actions">
+                <button type="button" class="btn btn-xs btn-primary" data-guide-go="books">📚 264 挂钩书单</button>
+                <button type="button" class="btn btn-xs" data-guide-go="eco">📦 Obsidian/Anki</button>
+                <button type="button" class="btn btn-xs" data-guide-go="help">⌨️ 快捷键与同步</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-foot">
+        <span class="muted-xs">💡 提示：任何页面按 <span class="kbd">Ctrl K</span> 可一秒瞬搜全站，点顶栏 <b>✨ 指南</b> 可随时重看本说明</span>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" id="btnStartTourFromGuide" class="btn btn-sm btn-primary">▶ 开启 1 分钟聚光灯互动导览</button>
+          <button type="button" id="btnGuideDone" class="btn btn-sm">直接开始探索</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首次访问底部轻巧迎新浮条（绝不挡住星象仪主视觉） -->
+  <div id="welcomeRibbon" class="welcome-ribbon hidden" role="status" aria-live="polite">
+    <span>✦ 首次来到<b>跨学科认知星图</b>？30 秒了解这座 80 学科 × 8,008 词活体认知引擎怎么玩</span>
+    <button type="button" id="btnRibbonGuide" class="btn btn-xs btn-primary">✨ 查看使用指南</button>
+    <button type="button" id="btnRibbonTour" class="btn btn-xs">▶ 1 分钟导览</button>
+    <button type="button" id="btnRibbonDismiss" class="btn btn-xs" title="不再提示" aria-label="关闭迎新提示">✕</button>
+  </div>
+
+  <!-- 1 分钟聚光灯互动导览覆盖层 -->
+  <div id="tourRing" class="tour-ring hidden" aria-hidden="true"></div>
+  <div id="tourPop" class="tour-pop hidden" role="dialog" aria-modal="true" aria-label="互动导览">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span id="tourStepBadge" class="badge badge-gold">导览 1 / 6</span>
+      <button type="button" id="btnTourSkip" class="btn btn-xs" title="跳过导览 (ESC)">跳过</button>
+    </div>
+    <div id="tourTitle" class="serif" style="font-size:16.5px;font-weight:700;color:var(--text)"></div>
+    <p id="tourDesc" style="margin:0;font-size:12.8px;color:var(--text-2);line-height:1.65"></p>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px">
+      <button type="button" id="btnTourPrev" class="btn btn-xs">← 上一步</button>
+      <button type="button" id="btnTourNext" class="btn btn-xs btn-primary">下一步 →</button>
+    </div>
+  </div>
+
   <div id="helpBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="快捷键与使用指南">
     <div class="cmd-modal" style="max-width:560px">
       <div class="cmd-head" style="justify-content:space-between">
@@ -3490,7 +3748,9 @@
               syncCollectionSelectOptions();
             }
             saveProgress();
-            fillDynamicCounts();
+            buildReverseKnowledgeIndex();
+      fillDynamicCounts();
+      try { if (!localStorage.getItem(GUIDE_SEEN_KEY) && welcomeRibbon) welcomeRibbon.classList.remove("hidden"); } catch (e) {}
             refreshAllViews();
             showToast(`已合并 ${n} 条进度/笔记/记忆曲线/专题记录`);
           } catch (err) {
@@ -5193,6 +5453,8 @@
             </div>
           </div>
 
+          ${renderReverseKnowledgeHtml(c.id)}
+
           ${crossLinks.length ? `
             <div style="margin-top:12px">
               <div class="info-label"><span style="color:var(--accent)">✦ 跨学科语义漫游雷达（点击瞬移）</span></div>
@@ -5231,6 +5493,7 @@
             openDisciplineInMindMap(btn.getAttribute("data-hop-disc"));
           });
         });
+        bindReverseKnowledgeClicks(box);
 
         box.querySelector("#btnPrevConcept").addEventListener("click", () => stepMmConcept(-1));
         box.querySelector("#btnNextConcept").addEventListener("click", () => stepMmConcept(1));
@@ -6712,6 +6975,16 @@
         }
         if (!capBackdrop.classList.contains("hidden")) {
           if (e.key === "Escape") { closeCapture(); return; }
+          return;
+        }
+        if (tourActive) {
+          if (e.key === "Escape") { e.preventDefault(); stopProductTour(); return; }
+          if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); stepProductTour(1); return; }
+          if (e.key === "ArrowLeft") { e.preventDefault(); stepProductTour(-1); return; }
+          return;
+        }
+        if (guideBackdrop && !guideBackdrop.classList.contains("hidden")) {
+          if (e.key === "Escape") { closeGuide(); return; }
           return;
         }
         if (!helpBackdrop.classList.contains("hidden")) {
@@ -9258,6 +9531,263 @@
           openDisciplineInMindMap(code, cid);
         }));
       }
+
+
+      // =========================================================================
+      // v7.1 双向全景知识星链 + 新手指南弹窗 + 1 分钟聚光灯互动导览
+      // =========================================================================
+      const REV_IDX = { books: {}, exps: {}, tensions: {}, sims: {}, debates: {}, daily: {} };
+      function buildReverseKnowledgeIndex() {
+        const push = (map, cid, item) => {
+          if (!cid) return;
+          if (!map[cid]) map[cid] = [];
+          map[cid].push(item);
+        };
+        (DATA.books || []).forEach(b => (b.concepts || []).forEach(cid => push(REV_IDX.books, cid, b)));
+        (EXPERIMENTS_64 || []).forEach(ex => (ex.concepts || []).forEach(cid => push(REV_IDX.exps, cid, ex)));
+        (TENSIONS_30 || []).forEach(tn => {
+          (tn.leftConcepts || []).forEach(cid => push(REV_IDX.tensions, cid, { tn, side: "左极" }));
+          (tn.rightConcepts || []).forEach(cid => push(REV_IDX.tensions, cid, { tn, side: "右极" }));
+        });
+        (SIM_CATALOG || []).forEach(sm => (sm.cids || []).forEach(cid => push(REV_IDX.sims, cid, sm)));
+        (GREAT_DEBATES_30 || []).forEach(db => {
+          (db.aIds || []).forEach(cid => push(REV_IDX.debates, cid, db));
+          (db.bIds || []).forEach(cid => push(REV_IDX.debates, cid, db));
+        });
+        (DATA.dailyArticles || []).forEach(ar => (ar.concepts || []).forEach(cid => push(REV_IDX.daily, cid, ar)));
+      }
+
+      function renderReverseKnowledgeHtml(cid) {
+        const sims = REV_IDX.sims[cid] || [];
+        const daily = REV_IDX.daily[cid] || [];
+        const exps = REV_IDX.exps[cid] || [];
+        const tens = REV_IDX.tensions[cid] || [];
+        const debs = [...new Map((REV_IDX.debates[cid] || []).map(d => [d.id, d])).values()];
+        const books = REV_IDX.books[cid] || [];
+        const total = sims.length + daily.length + exps.length + tens.length + debs.length + books.length;
+        if (!total) return "";
+        return `
+          <div class="rev-links-box">
+            <div class="info-label" style="margin-bottom:0"><span style="color:var(--gold-text)">✦ 全网反向知识星链（共 ${total} 处深度关联 · 点击直达）</span></div>
+            ${sims.length ? `<div class="rev-row"><span class="rev-tag">🎛️ 交互实验</span>${sims.map(s => `<button type="button" data-rev-sim="${s.key}" class="btn btn-xs btn-primary">${escapeHtml(s.name)}</button>`).join("")}</div>` : ""}
+            ${daily.length ? `<div class="rev-row"><span class="rev-tag">📖 每日精读</span>${daily.map(a => `<button type="button" data-rev-daily="${a.id}" class="btn btn-xs">${escapeHtml(a.id + " · " + a.theme.slice(0, 18))}</button>`).join("")}</div>` : ""}
+            ${exps.length ? `<div class="rev-row"><span class="rev-tag">🧪 实验危机</span>${exps.map(e => `<button type="button" data-rev-exp="${e.id}" class="btn btn-xs">${escapeHtml(e.id + " " + e.title)}</button>`).join("")}</div>` : ""}
+            ${tens.length ? `<div class="rev-row"><span class="rev-tag">⚖️ 二元张力</span>${tens.map(x => `<button type="button" data-rev-ten="${x.tn.id}" class="btn btn-xs">${escapeHtml(x.tn.title)}（${x.side}）</button>`).join("")}</div>` : ""}
+            ${debs.length ? `<div class="rev-row"><span class="rev-tag">⚔️ 文明论战</span>${debs.map(d => `<button type="button" data-rev-deb="${d.id}" class="btn btn-xs">${escapeHtml(d.title)}</button>`).join("")}</div>` : ""}
+            ${books.length ? `<div class="rev-row"><span class="rev-tag">📚 大师原典</span>${books.slice(0, 4).map(b => `<button type="button" data-rev-book="${b.id}" class="btn btn-xs">${escapeHtml(b.title)}</button>`).join("")}</div>` : ""}
+          </div>`;
+      }
+
+      function bindReverseKnowledgeClicks(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll("button[data-rev-sim]").forEach(b => b.addEventListener("click", () => {
+          activeSimKey = b.getAttribute("data-rev-sim"); activeLabPane = "sims"; switchTab("lab");
+        }));
+        rootEl.querySelectorAll("button[data-rev-daily]").forEach(b => b.addEventListener("click", () => {
+          activeDailyId = b.getAttribute("data-rev-daily"); switchTab("studio");
+          setTimeout(() => { const el = document.getElementById("dailyReadBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+        }));
+        rootEl.querySelectorAll("button[data-rev-exp]").forEach(b => b.addEventListener("click", () => {
+          activeExpId = b.getAttribute("data-rev-exp"); activeLabPane = "experiments"; switchTab("lab");
+        }));
+        rootEl.querySelectorAll("button[data-rev-ten]").forEach(b => b.addEventListener("click", () => {
+          activeTensionId = b.getAttribute("data-rev-ten"); tensionSliderVal = 50; activeLabPane = "tensions"; switchTab("lab");
+        }));
+        rootEl.querySelectorAll("button[data-rev-deb]").forEach(b => b.addEventListener("click", () => {
+          activeDebateId = b.getAttribute("data-rev-deb"); activeLabPane = "debates"; switchTab("lab");
+        }));
+        rootEl.querySelectorAll("button[data-rev-book]").forEach(b => b.addEventListener("click", () => {
+          const bk = BOOK_MAP[b.getAttribute("data-rev-book")];
+          if (!bk) return;
+          booksViewMode = "books";
+          document.getElementById("bookSearchInput").value = bk.title.replace(/[《》]/g, "");
+          document.getElementById("bookDomainFilter").value = "ALL";
+          document.getElementById("bookStageFilter").value = "ALL";
+          document.getElementById("bookStatusFilter").value = "ALL";
+          switchTab("books"); renderBooksMode();
+        }));
+      }
+
+      // ── 站内「✨ 指南」弹窗 + 首次迎新浮条 ──
+      const GUIDE_SEEN_KEY = "cog_atlas_guide_seen_v7";
+      const guideBackdrop = document.getElementById("guideBackdrop");
+      const welcomeRibbon = document.getElementById("welcomeRibbon");
+
+      function markGuideSeen() {
+        try { localStorage.setItem(GUIDE_SEEN_KEY, "1"); } catch (e) {}
+        if (welcomeRibbon) welcomeRibbon.classList.add("hidden");
+      }
+      function openGuide() {
+        markGuideSeen();
+        if (guideBackdrop) guideBackdrop.classList.remove("hidden");
+      }
+      function closeGuide() {
+        if (guideBackdrop) guideBackdrop.classList.add("hidden");
+      }
+
+      document.getElementById("btnOpenGuide").addEventListener("click", openGuide);
+      document.getElementById("btnCloseGuide").addEventListener("click", closeGuide);
+      document.getElementById("btnGuideDone").addEventListener("click", closeGuide);
+      guideBackdrop.addEventListener("click", e => { if (e.target === guideBackdrop) closeGuide(); });
+      document.getElementById("btnRibbonGuide").addEventListener("click", openGuide);
+      document.getElementById("btnRibbonDismiss").addEventListener("click", markGuideSeen);
+
+      guideBackdrop.querySelectorAll("button[data-guide-go]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const go = btn.getAttribute("data-guide-go");
+          closeGuide();
+          if (go === "star-fs") {
+            switchTab("starmap");
+            document.getElementById("btnStarGlobal").click();
+            setTimeout(() => setStarFullscreen(true), 60);
+          } else if (go === "sim-erg") {
+            activeSimKey = "ergodicity"; activeLabPane = "sims"; switchTab("lab");
+          } else if (go === "tensions") {
+            activeLabPane = "tensions"; switchTab("lab");
+          } else if (go === "studio-30") {
+            switchTab("studio");
+            setTimeout(() => { const el = document.getElementById("challenge30Box"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+          } else if (go === "studio-daily") {
+            switchTab("studio");
+            setTimeout(() => { const el = document.getElementById("dailyReadBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
+          } else if (go === "studio-fc") {
+            switchTab("studio");
+            setTimeout(() => { const el = document.getElementById("flashcardBox"); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+          } else if (go === "diagnose") {
+            activeLabPane = "diagnose"; switchTab("lab");
+          } else if (go === "experiments") {
+            activeLabPane = "experiments"; switchTab("lab");
+          } else if (go === "debates") {
+            activeLabPane = "debates"; switchTab("lab");
+          } else if (go === "books") {
+            booksViewMode = "books"; switchTab("books"); renderBooksMode();
+          } else if (go === "eco") {
+            openEcoExport();
+          } else if (go === "help") {
+            openHelp();
+          }
+        });
+      });
+
+      // ── 1 分钟聚光灯互动导览（6 站手把手逛全站） ──
+      const TOUR_STEPS = [
+        {
+          sel: "#starStage",
+          before: () => { switchTab("starmap"); },
+          title: "1 / 6 · 人类文明星象仪（俯瞰 80 门学科全局）",
+          desc: "外圈 12 色代表 12 大人类文明门类，80 颗星辰由 50 条全连通底层桥梁相连。悬停可预览连线、点击锁定学科，点右上角「⛶ 全屏」可震撼大屏欣赏，点「PNG」可离线导出 2K 壁纸。"
+        },
+        {
+          sel: '#mainNav button[data-tab="mindmap"]',
+          title: "2 / 6 · 三维思维导图 & 反向知识星链",
+          desc: "80 座百词殿堂均按「基石→机制→方法→模型」四层排布，支持双翼/径向/大纲三视角。点开任意词条抽屉，除了本质直觉与失效边界，还会自动汇聚它关联的经典书、实证实验、二元张力与交互模拟器！"
+        },
+        {
+          sel: '#mainNav button[data-tab="lab"]',
+          title: "3 / 6 · 7 合 1 跨界思想实验室（本站最烧脑好玩之处）",
+          desc: "集合概念棱镜、任意两科寻路、芒格问题诊断室、30 场文明大论战、64 个经典实验与危机（含复现纠偏）、30 组交互辩证张力天平，以及 6 个拉滑块就能实时模拟的交互微实验舱！"
+        },
+        {
+          sel: '#mainNav button[data-tab="studio"]',
+          title: "4 / 6 · 灵感工作台与每日精读闭环",
+          desc: "不知道每天学什么？按「30 天 90 黄金模型」每天 10 分钟打卡，或在「每日认知拓展舱」读完长文答对 3 题一键点亮关联词条，再用 SM-2 遗忘曲线闪卡与费曼复述牢牢内化。"
+        },
+        {
+          sel: '#mainNav button[data-tab="books"]',
+          title: "5 / 6 · 大师殿堂（264 部挂钩书单 & 88 位思想家）",
+          desc: "涵盖入门破冰到当代前沿的四阶书单，每本书都有专属 AI 拆书提问并挂钩 5–7 个总库词条（支持一键亮词）；还可切换 88 位 80 学科满覆盖的轴心思想家星谱。"
+        },
+        {
+          sel: "#btnOpenCmd",
+          title: "6 / 6 · Ctrl+K 超级速搜 & 纯离线数据主权",
+          desc: "无论身处哪一页，按 Ctrl + K 或点此按钮即可毫秒瞬搜全站 8,008 词/实验/张力/书单/微实验；右侧「生态导出」与「导出进度」支持纯离线导出 Obsidian、Anki 或双向同步回你的 Excel 母库！"
+        }
+      ];
+      let tourActive = false;
+      let tourIdx = 0;
+      const tourRing = document.getElementById("tourRing");
+      const tourPop = document.getElementById("tourPop");
+
+      function positionTourStep() {
+        if (!tourActive) return;
+        const st = TOUR_STEPS[tourIdx];
+        const el = document.querySelector(st.sel);
+        if (!el) { stopProductTour(); return; }
+        const rect = el.getBoundingClientRect();
+        const pad = 6;
+        const rx = Math.max(4, rect.left - pad);
+        const ry = Math.max(4, rect.top - pad);
+        const rw = Math.min(window.innerWidth - rx - 4, rect.width + pad * 2);
+        const rh = Math.min(window.innerHeight - ry - 4, rect.height + pad * 2);
+        tourRing.style.left = rx + "px";
+        tourRing.style.top = ry + "px";
+        tourRing.style.width = rw + "px";
+        tourRing.style.height = rh + "px";
+
+        document.getElementById("tourStepBadge").textContent = `互动导览 ${tourIdx + 1} / ${TOUR_STEPS.length}`;
+        document.getElementById("tourTitle").textContent = st.title;
+        document.getElementById("tourDesc").textContent = st.desc;
+        document.getElementById("btnTourPrev").disabled = tourIdx === 0;
+        document.getElementById("btnTourPrev").style.opacity = tourIdx === 0 ? "0.4" : "1";
+        document.getElementById("btnTourNext").textContent = tourIdx === TOUR_STEPS.length - 1 ? "完成并开始探索 ✦" : "下一步 →";
+
+        const pw = Math.min(370, window.innerWidth - 24);
+        const ph = 185;
+        let px = Math.min(window.innerWidth - pw - 14, Math.max(12, rx + rw / 2 - pw / 2));
+        let py = ry + rh + 14;
+        if (py + ph > window.innerHeight - 12) {
+          py = Math.max(14, ry - ph - 14);
+        }
+        // 若目标极大（如整块星象仪），浮卡优雅停靠在右下留白处避免溢出
+        if (rh > window.innerHeight * 0.52) {
+          px = Math.min(window.innerWidth - pw - 22, Math.max(14, rx + rw - pw - 16));
+          py = Math.max(76, Math.min(window.innerHeight - ph - 24, ry + 70));
+        }
+        tourPop.style.left = px + "px";
+        tourPop.style.top = py + "px";
+      }
+
+      function showTourStep(idx) {
+        tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, idx));
+        const st = TOUR_STEPS[tourIdx];
+        if (typeof st.before === "function") st.before();
+        setTimeout(() => {
+          const el = document.querySelector(st.sel);
+          if (el && st.sel === "#starStage") el.scrollIntoView({ behavior: "smooth", block: "center" });
+          tourRing.classList.remove("hidden");
+          tourPop.classList.remove("hidden");
+          positionTourStep();
+        }, 50);
+      }
+
+      function startProductTour() {
+        closeGuide();
+        markGuideSeen();
+        tourActive = true;
+        showTourStep(0);
+      }
+      function stopProductTour() {
+        tourActive = false;
+        tourRing.classList.add("hidden");
+        tourPop.classList.add("hidden");
+      }
+      function stepProductTour(delta) {
+        if (!tourActive) return;
+        const nxt = tourIdx + delta;
+        if (nxt >= TOUR_STEPS.length) {
+          stopProductTour();
+          showToast("导览完成！随时可点顶栏「✨ 指南」重温或按 Ctrl+K 速搜全站");
+          return;
+        }
+        if (nxt >= 0) showTourStep(nxt);
+      }
+
+      document.getElementById("btnStartTourFromGuide").addEventListener("click", startProductTour);
+      document.getElementById("btnRibbonTour").addEventListener("click", startProductTour);
+      document.getElementById("btnTourSkip").addEventListener("click", stopProductTour);
+      document.getElementById("btnTourPrev").addEventListener("click", () => stepProductTour(-1));
+      document.getElementById("btnTourNext").addEventListener("click", () => stepProductTour(1));
+      window.addEventListener("resize", debounceFn(() => { if (tourActive) positionTourStep(); }, 80));
 
       // ── 启动初始化 ──
       fillDynamicCounts();

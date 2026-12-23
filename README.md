@@ -4,6 +4,7 @@
 > 一座 **支持沉浸全屏星象仪、交互直觉模拟器、每日认知拓展精读验算联动、PWA 手机离线 App 化、100% 纯离线独立运行、Excel 唯一数据母本与全状态双向同步** 的活体跨学科认知引擎。
 
 - 🌐 **在线交互访问（GitHub Pages）**：[https://lucky-bqr.github.io/interdisciplinary-cognitive-atlas/](https://lucky-bqr.github.io/interdisciplinary-cognitive-atlas/)
+- 📖 **30 秒看懂本站怎么用**：[《跨学科认知星图 · 新手教程与使用指南》](./网站使用教程指南.md)（网页顶栏亦内置 **`✨ 指南`** 与 **1 分钟聚光灯互动导览**）
 - 🐙 **GitHub 仓库**：[https://github.com/Lucky-BQR/interdisciplinary-cognitive-atlas](https://github.com/Lucky-BQR/interdisciplinary-cognitive-atlas)
 - 🇨🇳 **Gitee 国内镜像**：[https://gitee.com/Lucky-BQR/interdisciplinary-cognitive-atlas](https://gitee.com/Lucky-BQR/interdisciplinary-cognitive-atlas)
 
