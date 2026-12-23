@@ -1,0 +1,20 @@
+{
+  "name": "个人跨学科认知星图 · 80学科8,008词殿堂",
+  "short_name": "认知星图",
+  "description": "12大人类文明门类 × 80座百词殿堂 × 8,008精编元词条 × 45条跨界超级桥梁 × 240部大师经典 · 活态第二大脑",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b14",
+  "theme_color": "#0e1525",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
