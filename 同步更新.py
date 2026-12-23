@@ -505,7 +505,9 @@ def load_daily_articles(valid_cids):
         sim_key = ''
         theme_str = m_theme.group(1).strip() if m_theme else title
         low = (fn + ' ' + title + ' ' + theme_str + ' ' + summary).lower()
-        if '遍历' in low or '凯利' in low:
+        if '信息熵' in low or '香农熵' in low or '热力学熵' in low:
+            sim_key = 'entropy'
+        elif '遍历' in low or '凯利' in low:
             sim_key = 'ergodicity'
         elif '肥尾' in low or '极限定理' in low or '幂律' in low:
             sim_key = 'fattail'

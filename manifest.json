@@ -1,13 +1,13 @@
 {
-  "name": "个人跨学科认知星图 · 80学科8,008词殿堂",
+  "name": "跨学科认知星图 · 万词大圆满",
   "short_name": "认知星图",
-  "description": "12大人类文明门类 × 80座百词殿堂 × 8,008精编元词条 × 45条跨界超级桥梁 × 240部大师经典 · 活态第二大脑",
+  "description": "12大人类文明门类 × 100座学科殿堂（含10座200词超级旗舰）× 11,008精编元词条 × 60条全连通桥梁 × 80经典实验危机 × 36二元张力 × 10交互微实验 × 324部大师经典 · 纯离线活态第二大脑",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#070b14",
-  "theme_color": "#0e1525",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
   "lang": "zh-CN",
   "icons": [
     {
