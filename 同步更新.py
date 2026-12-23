@@ -380,14 +380,16 @@ def build_data(wb, synced_at):
     ws = wb[S_BOOK]
     books = []
     for r in data_rows(ws):
-        v = [ws.cell(r, c).value for c in range(1, 11)]
+        v = [ws.cell(r, c).value for c in range(1, 12)]
         d = by_name.get(s(v[2]))
         if not d:
             print(f'      ⚠ 书单第{r}行学科「{s(v[2])}」未在总览表中找到，已跳过')
             continue
+        b_concepts = list(dict.fromkeys(re.findall(r'D\d{2}-\d{3}', s(v[10]))))
         books.append({'id': s(v[0]), 'code': d['code'], 'domain': d['domain'], 'disc': d['name'],
                       'title': s(v[4]), 'author': s(v[5]), 'stage': s(v[3]), 'value': s(v[6]),
-                      'prompt': s(v[7]), 'status': s(v[8]) or '未读', 'note': s(v[9])})
+                      'prompt': s(v[7]), 'status': s(v[8]) or '未读', 'note': s(v[9]),
+                      'concepts': b_concepts})
 
     ws = wb[S_LIB]
     concepts, fixed_short = [], 0
@@ -419,7 +421,13 @@ def build_data(wb, synced_at):
                 if n_skel == 0 else f'含 {n_flag} 个百词深挖殿堂样板 + {n_skel} 个十二词基石骨架')
     wb[S_LIB]['A1'] = f'全域 {n_d} 学科核心元词条总库（共 {n_c:,} 个核心锚点 · {len(domains)} 大门类全覆盖）'
     wb[S_BRIDGE]['A1'] = f'跨学科底层同构连接桥梁（{n_br} 条打通东西方哲宗、音乐艺术、临床医疗与数理AI的超维枢纽）'
-    wb[S_BOOK]['A1'] = f'{n_d} 学科大师级奠基与必读著作殿堂（共 {n_b} 部人类经典 · 按「入门破冰 → 学科基石 → 高阶巅峰」三阶严选）'
+    wb[S_BOOK]['A1'] = f'{n_d} 学科大师级奠基与必读著作殿堂（共 {n_b} 部人类经典 · 按「入门破冰 → 学科基石 → 高阶巅峰 → 当代前沿」四阶严选）'
+
+    valid_cids = {c['id'] for c in concepts}
+    for b in books:
+        b['concepts'] = [cid for cid in b.get('concepts', []) if cid in valid_cids]
+
+    daily_articles = load_daily_articles(valid_cids)
 
     synced_srs, synced_cols = {}, []
     if S_STATE in wb.sheetnames:
@@ -437,7 +445,7 @@ def build_data(wb, synced_at):
             elif kind == 'COLLECTION' and isinstance(obj, dict):
                 synced_cols.append(obj)
 
-    print(f'[4/5] 导图短名：补全 {fixed_short} 条；百词殿堂样板：{n_flag} 个；跨界桥梁：{n_br} 条')
+    print(f'[4/5] 导图短名：补全 {fixed_short} 条；百词殿堂样板：{n_flag} 个；跨界桥梁：{n_br} 条；每日精读：{len(daily_articles)} 篇')
     meta = {
         'builtAt': dt.datetime.now().strftime('%Y-%m-%d %H:%M'),
         'progressSyncedAt': synced_at,
@@ -445,8 +453,84 @@ def build_data(wb, synced_at):
         'bookLevels': BOOK_LEVELS,
     }
     return {'meta': meta, 'domains': domains, 'disciplines': disciplines, 'bridges': bridges,
-            'books': books, 'concepts': concepts,
+            'books': books, 'concepts': concepts, 'dailyArticles': daily_articles,
             'syncedSrs': synced_srs, 'syncedCollections': synced_cols}
+
+
+def load_daily_articles(valid_cids):
+    """自动扫描「每日认知拓展/*.md」解析深度长文、关联总库词条与文末检验题"""
+    daily_dir = os.path.join(BASE, '每日认知拓展')
+    if not os.path.isdir(daily_dir):
+        return []
+    articles = []
+    for fn in sorted(os.listdir(daily_dir)):
+        if not fn.endswith('.md') or fn == '学习记录.md':
+            continue
+        fp = os.path.join(daily_dir, fn)
+        try:
+            txt = open(fp, encoding='utf-8').read()
+        except Exception:
+            continue
+        m_title = re.search(r'^#\s+(.+)$', txt, re.M)
+        title = m_title.group(1).strip() if m_title else os.path.splitext(fn)[0]
+        m_num = re.search(r'第\s*(\d+)\s*篇', fn + ' ' + title)
+        aid = f'DAY-{int(m_num.group(1)):03d}' if m_num else f'DAY-{len(articles) + 1:03d}'
+        m_theme = re.search(r'\*\*主题\*\*[：:]\s*(.+)', txt)
+        m_date = re.search(r'\*\*日期\*\*[：:]\s*([^\s*（(]+)', txt)
+        m_diff = re.search(r'\*\*难度\*\*[：:]\s*([^\n*]+?)(?:\s*\*\*|$)', txt)
+        m_dur = re.search(r'\*\*预计用时\*\*[：:]\s*([^\n]+)', txt)
+        # 优先提取头部声明词条，再补充正文全部合法词条
+        cids = [c for c in dict.fromkeys(re.findall(r'D\d{2}-\d{3}', txt)) if c in valid_cids]
+        # 提取费曼大白话一句话精要（若无则取第 1 个引用块）
+        m_feyn = re.search(r'\*\*费曼大白话版\*\*[^\n]*\n+>\s*(.+)', txt)
+        summary = m_feyn.group(1).strip() if m_feyn else (m_theme.group(1).strip() if m_theme else title)
+        # 提取核心章节大纲与正文（截去参考来源之前即可保持轻量精炼）
+        body_main = re.split(r'\n##\s+9｜检验三问', txt, maxsplit=1)[0].strip()
+        headings = [h.strip() for h in re.findall(r'^##\s+(.+)$', body_main, re.M)]
+        # 提取检验三问（题目 + 参考答案解析）
+        quiz_md, ans_md = '', ''
+        m_quiz_sec = re.search(r'##\s+9｜检验三问[\s\S]*?(?=\n##\s+10｜|\Z)', txt)
+        if m_quiz_sec:
+            qblock = m_quiz_sec.group(0)
+            m_det = re.search(r'<details>[\s\S]*?<summary>[\s\S]*?</summary>([\s\S]*?)</details>', qblock)
+            if m_det:
+                ans_md = m_det.group(1).strip()
+                quiz_md = qblock[:m_det.start()].strip()
+            else:
+                quiz_md = qblock.strip()
+        # 匹配关联实验模拟器（根据文件名、标题、主题与摘要自动绑定）
+        sim_key = ''
+        theme_str = m_theme.group(1).strip() if m_theme else title
+        low = (fn + ' ' + title + ' ' + theme_str + ' ' + summary).lower()
+        if '遍历' in low or '凯利' in low:
+            sim_key = 'ergodicity'
+        elif '肥尾' in low or '极限定理' in low or '幂律' in low:
+            sim_key = 'fattail'
+        elif '贝叶斯' in low or '假阳性' in low:
+            sim_key = 'bayes'
+        elif '延迟' in low or '啤酒游戏' in low or '反馈' in low:
+            sim_key = 'delay'
+        elif '回归均值' in low or '均值回归' in low:
+            sim_key = 'regression'
+        elif '路径依赖' in low or '报酬递增' in low:
+            sim_key = 'pathdep'
+        articles.append({
+            'id': aid,
+            'file': fn,
+            'title': title,
+            'theme': m_theme.group(1).strip() if m_theme else title,
+            'date': m_date.group(1).strip() if m_date else '',
+            'difficulty': m_diff.group(1).strip() if m_diff else 'L2→L3',
+            'duration': m_dur.group(1).strip() if m_dur else '30–40 分钟',
+            'concepts': cids,
+            'summary': summary,
+            'headings': headings,
+            'body': body_main,
+            'quizMd': quiz_md,
+            'answerMd': ans_md,
+            'simKey': sim_key,
+        })
+    return articles
 
 
 def write_html(data):
