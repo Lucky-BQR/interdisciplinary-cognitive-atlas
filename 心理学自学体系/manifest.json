@@ -1,0 +1,17 @@
+{
+  "name": "心智奥德赛 · Psyche Odyssey — 心理学全景自学与交互实验殿堂",
+  "short_name": "心智奥德赛",
+  "description": "融合 17+ 心理学知识库精髓：六阶12模块详实课程、120四层元概念、10大可玩交互心理实验、六大流派同案会诊圆桌、50张心理效应图鉴、40项经典研究复现审计与循证自我觉察工作坊",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#090d1a",
+  "theme_color": "#090d1a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

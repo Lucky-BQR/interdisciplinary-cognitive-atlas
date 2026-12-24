@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="psyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e6b96b"/>
+      <stop offset="50%" stop-color="#b794f6"/>
+      <stop offset="100%" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0b1020"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="url(#psyGrad)" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.75"/>
+  <!-- 心理学 Ψ (Psi) 与神经元星轨融合符号 -->
+  <path d="M32 14v36M21 20c0 10 4.5 15 11 15s11-5 11-15" fill="none" stroke="url(#psyGrad)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M25 50h14" stroke="#e6b96b" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="21" cy="19" r="2.8" fill="#5eead4"/>
+  <circle cx="32" cy="13" r="3" fill="#e6b96b"/>
+  <circle cx="43" cy="19" r="2.8" fill="#b794f6"/>
+</svg>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b16" />
+  <meta name="description" content="心智奥德赛 · Psyche Odyssey —— 融合 17+ 心理学知识库精髓的全景自学与交互实验殿堂：七阶15模块详实讲义、300四层元概念与全景星座图谱、12大可玩心理实验、18案六大流派同案会诊圆桌、8篇专题精读、50张心理效应翻转图鉴、40项经典研究复现审计、40部经典书单与循证自我觉察工作坊" />
+  <title>心智奥德赛 · Psyche Odyssey — 心理学全景自学与交互实验殿堂</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <script>
+    // 0ms 防闪烁主题初始化锁
+    (function () {
+      try {
+        var saved = localStorage.getItem("psyche_odyssey_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ==================== 顶部粘性导航栏 ==================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-home" title="返回寻路大厅">
+        <div class="brand-logo">Ψ</div>
+        <div class="brand-text">
+          <span class="brand-title">心智奥德赛 · Psyche Odyssey</span>
+          <span class="brand-sub">心理学全景自学与交互实验殿堂 · 100% 纯离线双主题</span>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="main-nav" aria-label="七大核心空间">
+        <button class="nav-tab active" data-view="overview">🗺️ 寻路与流派星图</button>
+        <button class="nav-tab" data-view="curriculum">📚 七阶体系课</button>
+        <button class="nav-tab" data-view="labs">🎛️ 心理实验舱</button>
+        <button class="nav-tab" data-view="roundtable">🎭 六流派会诊剧场</button>
+        <button class="nav-tab" data-view="effects">🃏 效应与经典实验</button>
+        <button class="nav-tab" data-view="selfcare">🧭 量表与情绪工坊</button>
+        <button class="nav-tab" data-view="library">📖 词库·闪卡·书房</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btn-open-search" title="全站超级速搜 (Ctrl + K)">
+          🔍 <span class="btn-label">速搜</span> <span class="kbd-hint">Ctrl+K</span>
+        </button>
+        <button class="icon-btn" id="btn-open-guide" title="自学攻略与 ima 联动指南">
+          ✨ <span class="btn-label">指南</span>
+        </button>
+        <button class="pill-btn primary" id="btn-export-quick" title="导出学习进度与双链库">
+          📦 <span class="btn-label">生态导出</span>
+        </button>
+        <button class="icon-btn" id="btn-theme-toggle" title="切换「潜意识深海」与「维也纳书房」主题">
+          <span id="theme-icon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 七大交互空间主容器 ==================== -->
+  <main class="app-container">
+    <!-- 空间 1：寻路大厅 & 百年流派师承星图 -->
+    <section class="view-pane active" id="view-overview"></section>
+
+    <!-- 空间 2：六阶 12 模块体系课程殿堂 -->
+    <section class="view-pane" id="view-curriculum"></section>
+
+    <!-- 空间 3：10 大亲历式可玩心理实验舱 -->
+    <section class="view-pane" id="view-labs"></section>
+
+    <!-- 空间 4：六大流派同案会诊圆桌剧场 & 脑科学×拉康×唯识深潜 -->
+    <section class="view-pane" id="view-roundtable"></section>
+
+    <!-- 空间 5：50 张心理效应翻转图鉴卡 & 40 项经典实验复现审计馆 -->
+    <section class="view-pane" id="view-effects"></section>
+
+    <!-- 空间 6：循证自我觉察量表、48 种情绪颗粒度罗盘 & CBT 破局台 -->
+    <section class="view-pane" id="view-selfcare"></section>
+
+    <!-- 空间 7：120 四层元词库、SM-2 遗忘曲线闪卡、32 部大师书单与生态导出 -->
+    <section class="view-pane" id="view-library"></section>
+  </main>
+
+  <!-- ==================== 右侧元概念深度详情与笔记抽屉 ==================== -->
+  <div class="drawer-backdrop" id="concept-drawer-backdrop">
+    <aside class="detail-drawer" id="concept-drawer-content" role="dialog" aria-label="概念详情"></aside>
+  </div>
+
+  <!-- ==================== Ctrl + K 全站毫秒级超级速搜弹窗 ==================== -->
+  <div class="modal-backdrop" id="search-modal-backdrop">
+    <div class="search-modal" role="dialog" aria-label="全站超级速搜">
+      <input
+        type="text"
+        id="global-search-input"
+        class="search-modal-input"
+        placeholder="输入任意关键词检索：课程模块 / 120元概念 / 50心理效应 / 40经典研究 / 会诊剧本 / 48种情绪 / 心理学家..."
+        autocomplete="off"
+      />
+      <div class="search-results-list" id="global-search-results"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 新手自学指南与 ima 知识库映射弹窗 ==================== -->
+  <div class="modal-backdrop" id="guide-modal-backdrop">
+    <div class="search-modal" style="max-width:760px; padding:24px 28px; overflow-y:auto;" id="guide-modal-content"></div>
+  </div>
+
+  <!-- ==================== 数据层与交互引擎顺序加载（100% 兼容离线 file:// 双击即开） ==================== -->
+  <script src="data/01_curriculum.js"></script>
+  <script src="data/02_concepts_schools.js"></script>
+  <script src="data/03_roundtable_cases.js"></script>
+  <script src="data/04_effects_studies.js"></script>
+  <script src="data/05_scales_emotions.js"></script>
+  <script src="data/06_v2_expansion.js"></script>
+  <script src="data/07_v3_concepts.js"></script>
+  <script src="data/08_v3_cases_books.js"></script>
+  <script src="js/lab_experiments.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
